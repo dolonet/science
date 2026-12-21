@@ -2,3 +2,4 @@
 __pycache__/
 *.olean
 *.ilean
+/computer-science/andreev/paper/build/

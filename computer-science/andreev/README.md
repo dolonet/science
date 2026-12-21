@@ -2,7 +2,7 @@
 
 *NP-Completeness of Andreev’s Problem and VNP-Completeness of the Full-Length Nisan–Wigderson Family*
 
-**Alexey Dolotov and Dmitrii Gorev** · [Paper on arXiv](https://arxiv.org/abs/2612.29353) · [Statement index](STATEMENTS.md) · [Verification](#checking-the-proofs)
+**Alexey Dolotov and Dmitrii Gorev** · [PDF](paper/andreev.pdf) · [TeX](paper/main.tex) · [arXiv](https://arxiv.org/abs/2612.29353) · [Statement index](STATEMENTS.md) · [Verification](#checking-the-proofs)
 
 Given a list of allowed values at each point of a finite field, does a polynomial of bounded degree meet every list? In Andreev’s problem the input is the full table of allowed pairs. A circuit can be encoded in this table so that **each accepting input gives exactly one fitting polynomial**.
 
@@ -17,6 +17,18 @@ Start with [`Andreev.Paper.endToEnd`](Statements/MainTheorems.lean#L39). At the 
 3. [`Compiled.reduces`](Statements/PaperReduction.lean#L33) carries the bijection through binary encoding. The [verifier](Proofs/Representation/WitnessClasses.lean#L17) uses a fixed polynomial number of choice bits. The [completeness definitions](Proofs/Reduction/CompleteClasses.lean#L8) specify the decision and counting reductions.
 
 For a small example, take affine polynomials over the field of order 17. Requiring each of $f(0)$ and $f(1)$ to be 0 or 1 leaves four polynomials. The [lists at rows 2, 3 and 4](Proofs/Supplement/ListExample.lean#L18) read their values as `000`, `011`, `101` and `110`, exactly the triples satisfying $z=x\oplus y$. Each bit value has two symbols. Lean [checks the bijection](Proofs/Supplement/ListExample.lean#L173) and [rules out a single symbol per bit on this table](Proofs/Supplement/ListExample.lean#L185).
+
+## Building the paper
+
+The [PDF](paper/andreev.pdf) and the [statement index](STATEMENTS.md) use the same numbering. All figures and references are in [main.tex](paper/main.tex). From the repository root, run
+
+~~~sh
+cd computer-science/andreev/paper
+mkdir -p build
+pdflatex -output-directory=build main.tex
+~~~
+
+Repeat the last command until the cross-references settle. The result is `build/main.pdf`.
 
 ## Checking the proofs
 
