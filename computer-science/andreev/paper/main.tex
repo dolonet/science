@@ -1,0 +1,3080 @@
+\documentclass[11pt,a4paper]{article}
+% All figures are drawn with TikZ. No external conversion is needed.
+\newcommand{\DoNotLoadEpstopdf}{}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,mathtools,amssymb,amsthm,booktabs,microtype,xcolor}
+\usepackage[left=25mm,right=25mm,top=23mm,bottom=22mm,headheight=14pt]{geometry}
+\usepackage{fancyhdr,titlesec,tikz}
+\newcommand{\Needspace}[1]{%
+  \par\nobreak
+  \vskip 0pt plus #1\relax
+  \penalty-200
+  \vskip 0pt plus -#1\relax}
+\usetikzlibrary{positioning,arrows.meta}
+\definecolor{ink}{HTML}{143449}
+\definecolor{teal}{HTML}{006553}
+\definecolor{mist}{HTML}{F3F7F6}
+\definecolor{gold}{HTML}{934917}
+\usepackage[unicode,colorlinks,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{bookmarksnumbered=true,bookmarksopen=true,bookmarksopenlevel=2,
+ pdftitle={Programmable Polynomial Graphs. NP-Completeness of Andreev's Problem and VNP-Completeness of the Full-Length Nisan-Wigderson Family},
+ pdfsubject={Complexity of polynomial graphs},
+ pdfauthor={Alexey Dolotov and Dmitrii Gorev},
+ pdfkeywords={Andreev, Nisan--Wigderson, computational complexity, finite fields, polynomial graphs, VNP, counting complexity}}
+% Keep the link target in the theorem title. At a page break a running
+% header can be the next paragraph built by the output routine.
+\makeatletter
+\AddToHook{begindocument/end}{%
+  \@ifundefined{Hy@theorem@makelinktarget}{}{%
+    \renewcommand\Hy@theorem@makelinktarget[1]{%
+      \AddToHookNext{cmd/thmhead/before}{%
+        \let\Hy@tempa\@currentHref
+        \MakeLinkTarget*{#1}%
+        \global\let\@currentHref\Hy@tempa}}}}
+\makeatother
+% Preserve the visual symbol and its reading order when copying mathematics.
+\ifdefined\XeTeXversion
+  \newcommand{\mathsymboltext}[2]{\mathrel{\special{pdf:code /Span <</ActualText <FEFF#1>>> BDC}#2\special{pdf:code EMC}}}
+\else
+  \usepackage{accsupp}
+  \newcommand{\mathsymboltext}[2]{\mathrel{\BeginAccSupp{method=hex,unicode,ActualText=#1}#2\EndAccSupp{}}}
+\fi
+% Text extraction for large Latin Modern math delimiters and operators.
+\ifdefined\pdfglyphtounicode
+  \begingroup
+  \def\delimcode#1#2{\pdfglyphtounicode{#1big}{#2}\pdfglyphtounicode{#1Big}{#2}%
+    \pdfglyphtounicode{#1bigg}{#2}\pdfglyphtounicode{#1Bigg}{#2}}
+  \delimcode{parenleft}{0028}\delimcode{parenright}{0029}
+  \delimcode{bracketleft}{005B}\delimcode{bracketright}{005D}
+  \delimcode{braceleft}{007B}\delimcode{braceright}{007D}
+  \delimcode{floorleft}{230A}\delimcode{floorright}{230B}
+  \delimcode{ceilingleft}{2308}\delimcode{ceilingright}{2309}
+  \delimcode{radical}{221A}
+  \def\opcode#1#2{\pdfglyphtounicode{#1text}{#2}\pdfglyphtounicode{#1display}{#2}}
+  \opcode{summation}{2211}\opcode{product}{220F}\opcode{logicaland}{22C0}
+  \opcode{logicalor}{22C1}\opcode{union}{22C3}\opcode{intersection}{22C2}
+  \endgroup
+\fi
+\let\printedneq\ne
+\renewcommand{\ne}{\mathsymboltext{2260}{\printedneq}}
+\let\printedmapsto\mapsto
+\renewcommand{\mapsto}{\mathsymboltext{21A6}{\printedmapsto}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\J}{\mathcal J}
+\newcommand{\eqset}{\mathcal E}
+\newcommand{\neset}{\mathcal N}
+\newcommand{\good}{\mathcal B}
+\newcommand{\D}{D_{\mathrm J}}
+\newcommand{\NW}{\mathrm{NW}}
+\newcommand{\HC}{\mathrm{HC}}
+\newcommand{\bit}{\{0,1\}}
+\newcommand{\poly}{\operatorname{poly}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\setlength{\parskip}{1.7pt plus .6pt minus .4pt}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.8em}
+\widowpenalty=10000 \clubpenalty=10000
+\allowdisplaybreaks[1]
+\raggedbottom
+% A soft page-break preference at selected proof and section boundaries.
+\newcommand{\preferbreak}{\par\nobreak
+  \vskip 0pt plus .22\textheight\penalty-400
+  \vskip 0pt plus -.22\textheight\nobreak}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\itshape Dolotov and Gorev}
+\fancyhead[R]{\footnotesize\itshape Programmable polynomial graphs}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\titleformat{\section}{\bfseries\Large}{\thesection}{.75em}{}
+\titleformat{\subsection}{\bfseries\large}{\thesubsection}{.75em}{}
+\titlespacing*{\section}{0pt}{15pt plus 4pt minus 3pt}{6pt}
+\titlespacing*{\subsection}{0pt}{11pt plus 3pt minus 2pt}{4pt}
+\titlespacing*{\paragraph}{0pt}{6pt plus 2pt minus 1pt}{.55em}
+\ifdefined\XeTeXversion
+  \DeclareMathSizes{9}{9.5}{7}{6}
+  \AtBeginDocument{%
+    \DeclareFontShape{T1}{lmr}{bx}{n}{<->ec-lmbx10}{}%
+    \DeclareFontShape{T1}{lmr}{m}{n}{<-11>ec-lmr10<11->ec-lmr12}{}%
+    \DeclareFontShape{T1}{lmr}{m}{it}{<->ec-lmri10}{}%
+  }
+\fi
+
+\title{Programmable Polynomial Graphs\\[3pt]
+  \large NP-Completeness of Andreev's Problem and\\
+  VNP-Completeness of the Full-Length Nisan--Wigderson Family}
+\author{\begin{tabular}[t]{@{}c@{\qquad}c@{}}
+  Alexey Dolotov & Dmitrii Gorev\\[-2pt]
+  \small Yandex &
+\end{tabular}}
+\date{21 December 2026\quad $\cdot$\quad
+  \href{mailto:science@dolotov.com}{science@dolotov.com}}
+\makeatletter
+\renewcommand{\maketitle}{%
+  \thispagestyle{plain}
+  \begingroup\centering
+  {\fontsize{21}{26}\selectfont\bfseries \@title\par}
+  \vspace{7pt}{\large\@author\par}
+  \vspace{2pt}{\small\@date\par}
+  \endgroup\vspace{9pt}}
+\makeatother
+\renewenvironment{abstract}{\small
+  \setlength{\leftskip}{4mm}\setlength{\rightskip}{4mm}
+  \setlength{\parskip}{2pt}\setlength{\parindent}{1.1em}
+  \noindent\textbf{Abstract.}\enspace\ignorespaces}{\par}
+
+\newcommand{\paperpart}[1]{%
+  \par\addvspace{13pt}\refstepcounter{part}%
+  \addcontentsline{toc}{part}{Part \thepart. #1}%
+  \fancyhead[R]{\footnotesize\itshape Part \thepart.\enspace #1}%
+  \noindent{\Large\bfseries{\color{teal}Part \thepart}\enspace #1\par}%
+  \nobreak\vspace{5pt}\nobreak\noindent\ignorespaces}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Given lists $S_x\subseteq\F_q$ for $x\in\F_q$, Andreev's problem asks whether
+a polynomial $f$ of bounded degree satisfies $f(x)\in S_x$ for all $x$.
+We resolve Johnson's 1986 question by proving NP-completeness under
+deterministic many-one reductions at the strict degree bound
+$\deg f<\tfrac12\sqrt{q/\log_2 q}$.
+Counting such polynomials is $\#\mathrm P$-complete under deterministic
+parsimonious reductions. Both results hold even over prime fields.
+
+Given a Boolean circuit of size $s\ge2$ and any finite field of order
+$q\ge Cs^2\log^3s$, we construct the lists deterministically in time
+polynomial in $q$. We encode computations by graph colorings and use
+the degree bound to force all local comparisons to come from a single
+coloring. The fitting polynomials at this degree bound correspond
+bijectively to the accepting inputs.
+
+Each input bit has its own row. Weighting these rows gives one monomial
+per accepting input. Using a directed Hamiltonian cycle verifier, we
+obtain VNP-completeness of the full-length Nisan--Wigderson family
+indexed by successive primes at the same bound, over every coefficient
+field under nonuniform $p$-projections. This answers a question of Gupta and Saha.
+
+One table can represent every circuit of size at most $s$ by varying only
+designated switch rows. At Johnson's bound, suppose we may choose the field
+and use one symbol per bit value at each data row. Fixing one trace bit per
+switch achieves the optimal field size $\Theta(s^2\log s)$, matching the worst
+case for separate tables. Fixing a whole field element per switch raises the
+optimum to $\Theta(s^2\log^3s)$. For universal tables, both lower bounds
+hold for data lists of any size.
+\end{abstract}
+
+\paperpart{One polynomial per accepting input}\label{opening}
+Let $K=\F_q$. In row $x$ of a $K\times K$ table mark the columns in
+$S_x\subseteq K$. A polynomial $f\in K[z]$ \emph{fits} if
+$f(x)\in S_x$ for every $x$. Andreev's problem~\cite{andreev,ab}
+asks whether one of degree at most $k$ fits. For $k<q$ this is
+full-length Reed--Solomon list recovery with agreement everywhere~\cite{potukuchi}.
+
+Over $\F_3$ let $k=1$ and $S_0=S_1=\{0,1\}$. Writing
+$a=f(0)$ and $b=f(1)$ gives $f(z)=a+(b-a)z$ and $f(2)=-a-b$.
+Thus $S_2=\{0,1\}$ tests equality and $S_2=\{2\}$ tests XOR.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \offset/\what in {0/Equality,6.45/XOR}{
+  \begin{scope}[xshift=\offset cm]
+    \fill[mist] (0,0) rectangle (2.1,-.96);
+    \fill[gold!8] (0,-.96) rectangle (2.1,-1.44);
+    \draw[ink!34,line width=.35pt] (0,0) grid[xstep=.7cm,ystep=.48cm] (2.1,-1.44);
+    \draw[ink!45,line width=.35pt] (0,0) rectangle (2.1,-1.44);
+    \draw[gold!70,line width=.6pt] (0,-.96)--(2.1,-.96);
+    \node[text=ink] at (1.05,.68) {$f(x)$};
+    \node[text=ink] at (-.73,-.72) {$x$};
+    \foreach \j in {0,1,2}{
+      \node[text=ink] at (.35+.7*\j,.23) {$\j$};
+      \node[text=ink,anchor=east] at (-.04,-.24-.48*\j) {$\j$};
+    }
+    \def\roundmark##1##2{\fill[teal] (##1,##2) circle[radius=2.65pt];}
+    \def\lozenge##1##2{\fill[gold] (##1,##2) ++(0,.122)--++(.122,-.122)--++(-.122,-.122)--++(-.122,.122)--cycle;}
+    \roundmark{.35}{-.24}\lozenge{1.05}{-.24}
+    \ifdim\offset pt=0pt
+      \roundmark{.35}{-.72}\lozenge{1.05}{-.72}
+      \roundmark{.35}{-1.2}\lozenge{1.05}{-1.2}
+      \def\leftpair{00}\def\rightpair{11}
+    \else
+      \lozenge{.35}{-.72}\roundmark{1.05}{-.72}
+      \roundmark{1.59}{-1.2}\lozenge{1.91}{-1.2}
+      \def\leftpair{01}\def\rightpair{10}
+    \fi
+    \node[anchor=west,text=ink,font=\sffamily\small\bfseries] at (2.38,-.24) {\what};
+    \node[anchor=west] at (2.38,-.73) {Accepted inputs};
+    \roundmark{2.57}{-1.2}\lozenge{3.62}{-1.2}
+    \node[anchor=west] at (2.69,-1.2) {$\leftpair$};
+    \node[anchor=west] at (3.74,-1.2) {$\rightpair$};
+  \end{scope}
+}
+\end{tikzpicture}
+\end{center}
+\noindent
+Each shape traces one fitting line. The XOR lines meet at $(2,2)$.
+Row $2$ can see that the bits differ, yet cannot tell which bit is one.
+The line remembers both. With degree two, even $00$ would pass XOR via $z(z-1)$.
+
+D.~S. Johnson~\cite[\S2]{johnson} asked in 1986 whether the problem is
+NP-complete at a particular degree bound and listed it again in
+2005~\cite[Table~I and \S3]{johnson05}. We use binary logarithms and
+write the strict degree bound as the integer cap
+\[
+       \D(q)=\max\{d\in\mathbb Z_{\ge0}:4d^2\log_2 q<q\}.
+\]
+Our example exceeds $\D(3)=0$. Over $\F_{27}$ the same three rows,
+with all other entries allowed, work at the cutoff $\D(27)=1$.
+The only lines passing XOR are still $z$ and $1-z$.
+
+The two lines record the two accepting inputs. Part~\ref{opening} gives one polynomial per
+accepting input of any circuit, with a row reading each bit. In Part~\ref{part:cost}
+(p.~\pageref{part:cost}) we use rows like row~2 as \emph{switches} to select the circuit itself.
+\preferbreak
+\section{A table for a Boolean circuit}\label{sec:first}
+Take $0\le k<q$. The input gives a $q\times q$ bit matrix and a field specified
+by a prime and a monic irreducible polynomial over its prime field. Size counts
+inputs and gates of fan-in at most two with arbitrary Boolean functions.
+All logarithms are binary. At a \emph{data row} two disjoint lists labeled $0,1$
+partition the allowed symbols. The label of the chosen symbol gives the bit.
+\begin{theorem}[Representation over a prescribed field]\label{single}
+Let $\mathcal C$ have $n$ inputs and size at most $s$, where $s\ge2$.
+Over any given field $K$ of size $q$, suppose
+\[
+                 Cs\log q\le\min\{k,\sqrt q\},\qquad k\le q/3
+\]
+for a sufficiently large absolute $C$.
+There is a table with one fitting polynomial of degree at most $k$
+per accepting input of $\mathcal C$ and no others. Distinct data rows
+read the $n$ bits by disjoint labeled lists. Construction and both
+maps take deterministic time polynomial in $q$.
+\end{theorem}
+
+For $\D(q)\le k\le q/3$, it suffices to have $q\ge C's^2\log^3s$.
+As $\D(q)\ge\tfrac12\sqrt{q/\log q}-1$, it suffices that $q/\log^3q$ exceed a large
+multiple of $s^2$. The ratio increases from the stated threshold for large $C'$.
+
+\paragraph{The difficulty is locality.}
+Once we interpolate $k+1$ wire values, every other row depends on all of them.
+A gate needs at most two. We turn the circuit into comparisons of colors in
+$\{0,1,2\}$, one comparison per row.
+\[
+ \text{accepting inputs}
+ \xleftrightarrow{\text{Lemma~\ref{logic}}}
+ \text{passing colorings}
+ \xleftrightarrow{\text{Lemma~\ref{graph}}}
+ \text{fitting polynomials}.
+\]
+The orbits of two permutations of the projective line form the two vertex sets.
+Address $x$ joins its two orbits, and row $x$ tests whether their colors agree.
+Equality along trees copies colors. Comparison with a fixed zero reads a bit.
+Placement takes $O(s\log q)$ rows.
+
+\paragraph{What the comparison loses.}
+In $0\to1\gets b$, pin the first two colors and require inequality on both edges.
+Both $b=0$ and $b=2$ pass. The comparisons give the same answers, yet the
+two colorings must give distinct fitting polynomials.
+Subtracting tail from head in $\F_3$ gives $(1,1)$ and $(1,-1)$.
+On a connected graph the signed differences recover all colors from one pinned color.
+
+\paragraph{Recovering all signs at once.}
+Take $q\equiv1\bmod3$ in characteristic at least five.
+The graph fixes a product $W$ of distinct irreducible cubics.
+A coloring distributes the two copies of each cubic in $W^2$ between
+$P_+$ and $P_-$. We store only $Z=P_++P_-$.
+At a comparison row $x$, the normalized values $P_\pm(x)/W(x)$
+are inverses. Their sum determines the unordered pair.
+For a generator $g$ of $K^\times$, the value $P_+(x)/W(x)=g^j$ encodes the difference $j\bmod3$.
+Inversion negates this difference. The colors agree exactly when both values are cubes.
+
+Divide a fitting $f$ by its forced linear factors to get $Z$ (Lemma~\ref{padding}). Now
+$\deg Z,\deg W\le\sqrt q/200$. On at least $q-k\ge2q/3$ rows we require
+$Z(x)/W(x)=a+a^{-1}$ for some $a\in K^\times$. There the discriminant
+$Z^2-4W^2$ equals $W(x)^2(a-a^{-1})^2$. At the pinned edge we prescribe the sum
+for a noncube $a$, so $a\ne\pm1$. Thus the discriminant has at most $\sqrt q/100$
+zeros. Lemma~\ref{scalar} forces it to be a square in $K[X]$. The pinned difference
+orders the roots of $Y^2-ZY+W^2$ once for the whole graph. In \S\ref{recover} we choose the
+cubics so their exponents in $P_+/W$ (each $-1,0$ or $1$) and the pinned difference
+give edge differences with signed sum zero around each cycle. Thus color recovery is path independent.
+
+For $p\ge5$ and $q\equiv-1\bmod3$ the roots may require a quadratic
+extension. In characteristics two and three we encode differences linearly.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Topic & Where to read\\
+\midrule
+Decision, counting and projections & Theorem~\ref{single} $\longrightarrow$ \S\ref{applications}\\
+Placing the comparisons & \S\ref{comparison} and \S\ref{encoding} through Lemma~\ref{fibers} (pp.~\pageref{comparison}--\pageref{fibers})\\
+$p\ge5$, including prime fields & \S\ref{recover} (roots), \S\ref{proof:power} (power test), \S\ref{completion}\\
+$p=2,3$ & \S\ref{sec:trace} (linear tests), \S\ref{app:estimate} (trace), \S\ref{completion}\\
+Fixed $p$, suitable extensions & Lemma~\ref{padding} and Appendix~\ref{grids} through \S\ref{grid}\\
+\bottomrule
+\end{tabular}
+\end{center}
+For fixed characteristic, Lemma~\ref{padding} and the grid in Appendix~\ref{grids}
+give an independent proof of Corollaries~\ref{cor:decision} and~\ref{cor:vnp} on suitable extensions.
+A grid row holds a bit, a column holds a gate record and their intersection
+checks consistency. This requires a proper subfield.
+
+\section{Decision, counting and projections}\label{applications}
+At $k=q-1$ interpolation gives exactly $\prod_x|S_x|$ fitting
+polynomials. At $k=\D(q)$ the number can encode the accepting
+computations of any polynomial-time verifier.
+\begin{corollary}[Decision and counting]\label{cor:decision}
+Let $0\le k(q)<q$ be computable in $\poly(q)$ time, with
+$\D(q)\le k(q)\le q/3$ for all large $q$. For explicit tables, existence is NP-complete
+under deterministic many-one reductions and counting is $\#\mathrm P$-complete
+under deterministic parsimonious reductions. Either primes or powers of a
+fixed prime suffice. Both conclusions still hold if every list contains
+zero and we ask only about nonzero fitting polynomials.
+\end{corollary}
+\begin{proof}
+Hardwire an instance into a polynomial-size Boolean verifier. Record
+one bit per binary choice of the nondeterministic machine and require
+zeros at unused positions up to its time bound. Each accepting
+computation then gives exactly one accepted input.
+
+For verifier size $s$ take the first prime, or first power of the
+fixed prime $p$, above $A(s+2)^2\lceil\log_2(s+2)\rceil^3$.
+Choose the integer $A$ large enough for Theorem~\ref{single} and the
+threshold for $k(q)$. The resulting $q$ is at most twice this bound
+for primes (Bertrand's postulate) and at most $p$ times it for powers. Trial division
+and enumeration of monic polynomials with irreducibility testing
+suffice in time $\poly(q)$. Compute $k(q)$ and construct the table.
+
+For membership check the matrix length against $q^2$, stopping the
+field size computation if it exceeds the input length. Validate the
+field presentation. Guess $k(q)+1$ coefficients in canonical coordinates,
+allowing leading zeros, and check every row. The exact test for
+$d\le\D(q)$ is $q^{4d^2}<2^q$ for $0\le d<q$.
+
+For the nonzero variant give the verifier an extra bit $b$. Accept
+$(b,w)$ if it is all zero or if $b=1$ and the original verifier accepts
+$w$. Compute the polynomial $f_0$ of the extra all-zero input.
+Replacing $S_x$ by $S_x-f_0(x)$ sends $f$ to $f-f_0$ and only the
+extra solution to zero. For membership exclude the zero vector.
+\end{proof}
+
+\subsection{The full-length Nisan--Wigderson polynomial}\label{weights}
+Give each cell $(x,y)$ a variable $X_{x,y}$. The full-length
+Nisan--Wigderson polynomial \cite{kss,bds} is
+\begin{equation}\label{eq:nw}
+ \NW_{q,k}(X)=\sum_{\substack{f\in K[z]\\\deg f\le k}}\ \prod_{x\in K} X_{x,f(x)}
+ \qquad (0\le k<q).
+\end{equation}
+Every field element supplies a row. Since $k<q$, distinct polynomials
+give distinct monomials. The coefficient field is independent of $K$.
+
+A \emph{projection} replaces each variable by a variable or a scalar.
+A \emph{$p$-projection} of families allows this choice and the source index
+to be nonuniform, with source index polynomially bounded in the target index.
+In the table of Theorem~\ref{single} put $Y_{i,b}$ on every cell labeled $b$ at data row $i$,
+one on other allowed cells and zero elsewhere. Each surviving graph contributes
+one variable per input bit. The bijection gives coefficient one in every characteristic.
+\begin{equation}\label{eq:identity}
+  \NW_{q,k}(X(Y))=W_{\mathcal C}(Y)
+  =\sum_{b\in\bit^n:\,\mathcal C(b)=1}\prod_{i=1}^{n}Y_{i,b_i}.
+\end{equation}
+
+The XOR table over $\F_{27}$ gives $Y_{1,0}Y_{2,1}+Y_{1,1}Y_{2,0}$.
+Over a coefficient field of characteristic two the monomials remain distinct
+although setting all four variables to one gives zero. Allowing both settings of row~2 and weighting them separately records whether equality or XOR accepted the input. Section~\ref{sec:joint} does this for all programs.
+
+A bijection alone may hide a bit. Now let the indexing field $K$ have
+characteristic two. Label all polynomials of degree at most $k$, $1\le k<q$,
+by their coefficient bits. For any $x$, adding $c(z-x)$ preserves $f(x)$
+while changing the linear coefficient by any $c\in K$. No row determines
+a bit of that coefficient. Appendix~\ref{discussion} gives an example where every labeling fails.
+
+\subsection{VNP-completeness}
+Gupta and Saha \cite[\S7, Question~1]{gupta} asked whether a suitable
+choice of degree makes the family indexed by primes VNP-complete.
+See also \cite[\S1, Q4]{wact} and \cite[p.~90:2, n.~3]{dewan}.
+For prime $q$, our $k$ agrees with \cite[Definition~7]{gupta} and gives parameters
+$(q,q,k+1)$ under the strict degree convention of \cite[Eq.~(1)]{bds}.
+Both $k=\D(q)$ and $k=\lceil\sqrt q\rceil$ work.
+
+\begin{corollary}[VNP-completeness]\label{cor:vnp}
+Suppose $0\le k(q)<q$ and $\D(q)\le k(q)\le q/3$ for all large $q$.
+Then $\NW_{q,k(q)}$ is VNP-complete over every coefficient field
+under nonuniform $p$-projections. Index the family by successive primes
+$q\ge3$, or by $t\ge3$ with $q$ the least power of a fixed prime $p$
+satisfying $q\ge t$.
+\end{corollary}
+\begin{proof}
+The directed Hamiltonian cycle family is VNP-complete over every field~\cite{valiant}.
+For $m\ge2$ check that the arc bits give each vertex one incoming and
+one outgoing arc. Starting at vertex one, follow the resulting permutation.
+Its first return takes exactly $m$ steps if and only if there is a single
+cycle. This test has polynomial size. In \eqref{eq:identity} put
+$Y_{e,0}=1$, $Y_{e,1}=X_e$. Each cycle has one incidence vector, giving
+\[
+ \HC_m(X)=\sum_{\text{directed Hamiltonian cycles }C}\prod_{e\in C}X_e.
+\]
+Use the field-size bound after Theorem~\ref{single}, so $q=m^{O(1)}$.
+The source index is the position of $q$ among primes starting at three,
+or $t=q$ in the fixed-characteristic case. We choose the index nonuniformly. The family fixes $k(q)$.
+
+For membership in VNP, $q$ is polynomial in the index since the $i$th
+prime is $O(i\log(2i))$ and $t\le q<pt$ in the second indexing.
+Hardwire $k(q)$ and the field presentation. A polynomial-size Boolean
+circuit checks the coefficient encoding and computes all bits $[f(x)=y]$.
+Sum over coefficient bits and gate values, multiplying
+$\prod_x\sum_y X_{x,y}[f(x)=y]$ by the validity bit and a consistency
+indicator per gate. Each indicator sums products of bits and complements
+over legal tuples. Each has degree at most three. Size and degree are
+polynomial. Each valid coefficient vector has exactly one consistent
+transcript, so its monomial occurs once in this VNP sum.
+\end{proof}
+
+Gupta and Saha's affine projection~\cite[Observation~B.2]{guptaLong}
+uses a prime $q$ at least the number of listed monomials, with $q-k$
+at least the target degree. Listing $\HC_m$ directly gives $(m-1)!$
+monomials. Testing incidence vectors instead gives $q=m^{O(1)}$.
+At Johnson's cutoff, with a choice of field, one row can weight the arc
+between two consecutive vertices, giving $q=m^{2+o(1)}$ (Appendix~\ref{sec:directHC}).
+Appendix~\ref{sec:range} extends the degree range, using nonuniform row
+selection for prime $q$ at $k=q-\lceil q^{1/3}\rceil$.
+
+On zero--one tables, \eqref{eq:nw} counts fitting polynomials in the
+coefficient field. For $k$ as in Corollary~\ref{cor:decision}, testing for
+zero in characteristic zero is therefore coNP-complete. In fixed positive
+characteristic $\ell$, testing for a nonzero value is
+$\mathrm{Mod}_{\ell}\mathrm P$-complete. This addresses
+\cite[\S7, Question~2]{gupta} in this range. Bogdanov and Safra
+\cite[\S4.1]{bs} discuss certificates of emptiness for a related problem
+in which the set of addresses may be smaller than the field.
+
+\paragraph{Earlier reductions.}
+For even $q$, Jukna~\cite[\S5]{jukna} notes NP-completeness for the
+monotone function whose minterms are graphs of polynomials of degree at
+most $q/2-1$. At Johnson's bound the rate $(k+1)/q$ tends to zero,
+so hardness at rate $1/2$ leaves this case open.
+In their reduction to PolyAgree, Goldreich, Rubinfeld and Sudan~\cite[Theorem~6.1]{grs}
+force a choice at each of $d+2$ addresses. Their field variant allows a
+binary-encoded prime of exponential size, hence an exponential full table.
+Reed--Solomon decoding seeks agreement with one word at many
+coordinates~\cite{gv,ggg,wz}. Here every coordinate has its own list and all must be satisfied.
+
+\Needspace{13\baselineskip}
+
+\section{From gates to pairs of colors}\label{comparison}
+A \emph{comparison graph} is a connected loopless multigraph colored
+with $0,1,2$. Pin the ends of one edge, the \emph{anchor}, to $0$ and $1$.
+On each other edge independently allow any subset of the outcomes
+\emph{equal} and \emph{different}.
+
+\begin{lemma}[From circuits to colorings]\label{logic}
+A circuit of size $s$ has a comparison graph with $O(s)$ vertices and
+edges whose passing colorings correspond bijectively to its accepting
+inputs. Each input has its own edge allowing both outcomes, with equality
+reading $0$ and inequality reading $1$. Construction and both maps take
+deterministic polynomial time.
+\end{lemma}
+\begin{proof}
+An inequality to each pin forces a third reference of color $2$.
+Inequality to a reference excludes its color. Convert the circuit
+to NAND and constants at constant cost per gate. Give each input and
+gate a bit vertex (exclude $2$) shared by all uses. Compare each input
+with reference $0$, fix constants by equality, and require output $1$.
+
+For $z=\operatorname{NAND}(x,y)$ take fresh $a\in\{0,1\}$, $b\in\{1,2\}$,
+$c\in\{0,2\}$ and unrestricted $d$. Drawn edges require inequality.
+\begin{center}
+\begin{minipage}{.38\linewidth}
+\centering
+\begin{tikzpicture}[x=1.3cm,y=1cm,
+ every node/.style={circle,draw=teal,thick,fill=mist,minimum size=6.9mm,inner sep=0pt},
+ wire/.style={rectangle,rounded corners=1pt,draw=gold,fill=white}]
+\node[wire] (y) at (0,0) {$y$};
+\node (c) at (0,1.35) {$c$};
+\node (b) at (1,.675) {$b$};
+\node (a) at (2,1.35) {$a$};
+\node (d) at (2,0) {$d$};
+\node[wire] (z) at (3,1.35) {$z$};
+\node[wire] (x) at (3,0) {$x$};
+\draw[ink,thick] (y)--(c)--(b)--(y) (b)--(a)--(d)--(b) (z)--(a) (d)--(x);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.60\linewidth}
+If $y=0$, triangle $ybc$ forces $(b,c)=(1,2)$ and triangle $abd$
+forces $(a,d)=(0,2)$. If $y=1$, then $(b,c)=(2,0)$ and $a,d$
+are opposite bits. Since $d\ne x$, we get $a=x$.
+Thus $a=xy$ in both cases. Since $z\ne a$, the only possible
+output is $z=1-xy$, and the extension is unique.
+\end{minipage}
+\end{center}
+Even $x=y$ creates no loop. Every vertex connects to the references.
+Evaluation in order fixes all colors, including those at unused gates.
+\end{proof}
+
+\begin{lemma}[One row per comparison]\label{graph}
+Let $N$ count the vertices and edges of a comparison graph. For an
+absolute $C$ and any given field $K=\F_q$ the bounds
+\[
+             CN\log_2 q\le\min\{k,\sqrt q\},\qquad k\le q/3
+\]
+suffice for a table with a distinct row for each non-anchor edge
+and disjoint lists for its two outcomes. Take the union of the lists
+for the allowed outcomes. For every choice of tests, the fitting
+polynomials of degree at most $k$ correspond bijectively to the
+passing colorings, and each edge row reports the actual outcome.
+The table and both maps take deterministic time $\poly(q,N)$.
+\end{lemma}
+
+On $0\to1\gets b$, adding an outer edge and requiring inequality there leaves only $b=2$.
+Lemma~\ref{route} places the edges, and \S\ref{encoding} encodes the colors.
+\subsection{Rows as edges between orbits}\label{arrays}
+For $q=p^h$, $c\in K^\times$ take two permutations of $\PP^1(K)$,
+\[
+ A(x)=1/(1-x),\qquad D(x)=c-c^2/x=cA^2(x/c).
+\]
+Both have order three since $A^2(x)=1-1/x$. Draw $x$ from its $A$-orbit to its
+$D$-orbit. Equality along trees copies colors. The original two-edge path
+needs no copies. For $q=31$, $c=2$, addresses $3,27$ lie in the same
+$D$-orbit $\{3,11,27\}$ and distinct $A$-orbits, giving $0\xrightarrow{3}1\xleftarrow{27}b$.
+\begin{center}
+\begin{tikzpicture}[x=1.2cm,y=1cm,font=\small]
+\fill[mist,rounded corners] (-.45,-.94) rectangle (3.45,.94);
+\fill[mist,rounded corners] (4.55,-.94) rectangle (8.45,.94);
+\draw[teal,thick] (0,.58)--(1,0)--(0,-.58) (1,0)--(3,0)
+                  (8,.58)--(7,0)--(8,-.58) (7,0)--(5,0);
+\draw[gold,very thick] (3,0)--(5,0);
+\foreach \x/\y in {0/.58,0/-.58,1/0,2/0,6/0,7/0,8/.58,8/-.58}
+  \filldraw[fill=white,draw=teal,thick] (\x,\y) circle (3.1pt);
+\foreach \x/\t in {3/L,5/R} {
+\node[draw=gold,thick,fill=white,circle,inner sep=3pt] at (\x,0) {$\t$};}
+\node[teal] at (1.5,-1.28) {copy color $\alpha$};
+\node[teal] at (6.5,-1.28) {copy color $\beta$};
+\node[gold] at (4,.34) {$x$};
+\node[gold] at (4,-1.28) {compare at $x$};
+\end{tikzpicture}
+\end{center}
+Lemma~\ref{route} (p.~\pageref{route}) places all comparisons using $O(N\log q)$ addresses.
+\subsection{Routing comparisons through an orbit graph}\label{sec:route}
+Give each edge $u$--$v$ private nodes $i,j$ and route $u$--$i$, $i$--$j$, $j$--$v$.
+Only segments sharing a node after subdivision may touch. This leaves disjoint middle
+segments for comparisons, even for parallel edges.
+Following a word in $A,D$ or their inverses gives a \emph{route}
+of addresses. Consecutive edges share an orbit, so their union is
+connected. For example $x,A(x),D(A(x))=c^2x+c-c^2$ can form this path.
+\begin{center}
+\begin{tikzpicture}[x=5.8cm,y=1.7cm,thick,font=\small]
+\foreach \y/\l/\r in {1/{x}/{x},0/{D(A(x))}/{A(x)}}{
+\node[draw=teal,fill=mist,rounded corners=5pt] (a\y) at (0,\y) {$[\l]_A$};
+\node[draw=teal,fill=mist] (d\y) at (1,\y) {$[\r]_D$};}
+\draw[teal,-{Stealth[length=2.2mm]}] (d1)--node[above]{$x$}(a1);
+\draw[teal,-{Stealth[length=2.2mm]}] (a0)--node[below]{$D(A(x))$}(d0);
+\draw[gold] (a1)--node[above right,inner sep=1pt]{$A(x)$}(d0);
+\end{tikzpicture}
+\end{center}
+Equality along the arrows copies the two colors to the comparison at
+$A(x)$. To get enough routes we first produce short words, then
+bound how many routes visit any one address.
+
+\begin{lemma}[Short words]\label{group}
+For large $q$ we can choose $c$ and obtain $q$ distinct maps given by
+words of length $O(\log q)$ in $A,D$ in deterministic time $\poly(q)$.
+\end{lemma}
+\begin{proof}
+Set $u=1/c$. In homogeneous coordinates $T=AD$ (apply $D$ first) acts by
+\[
+ T(P,Q)=(u^2P,Q+(u^2-u)P),\qquad A(P,Q)=(Q,Q-P).
+\]
+Treat $u$ as an indeterminate. From $(0,1)$ read bits using $T$ for
+zero and $AT$ for one. At $u=0$ these moves give $(0,1)$ and $(1,1)$
+whenever $Q(0)=1$. This condition persists, so the image of zero
+reveals the last bit. Undoing the move over $K(u)$ recovers any
+string of known length.
+
+Take $q$ distinct strings of length $\ell=\lceil\log_2q\rceil$.
+The determinant of any two final pairs is nonzero of degree at most
+$4\ell$. Exclude $u=0$ and all $u^{2i}=1$ for $1\le i<16\ell$,
+losing $O(\ell^2)$ parameters and ensuring $c^6\ne1$.
+At least $q/2$ remain. Averaging over them, the expected number of
+ordered collisions of images, including the diagonal, is at most
+$q+8(q-1)\ell\le9q\ell$. For some $u$ at least $q/(9\ell)$ images
+remain distinct by Cauchy--Schwarz.
+
+Keep one string per image. Prepend $i$ zeros for $0\le i<16\ell$.
+This preserves the image of zero since $T$ fixes zero, but gives
+distinct maps since $T^i$ is triangular with diagonal $u^{2i},1$.
+We obtain at least $16q/9$ maps of length at most $35\ell$.
+Enumerate parameters and strings to find them.
+\end{proof}
+
+\begin{lemma}[A table of routes]\label{meet}
+Write $L$ for the maximum word length in Lemma~\ref{group}. There
+is a set $S$ of $\lceil(q+1)/6\rceil$ addresses with a route of
+length at most $2L$ for every ordered pair in $S$. Each address occurs
+on at most $24q(L+1)$ routes. The table takes deterministic time $\poly(q)$.
+\end{lemma}
+\begin{proof}
+Put $n=q+1$. Let $C_{xz}$ count the words sending $x$ to $z$ and
+$R_x=\{z:C_{xz}>0\}$. Two distinct maps agree at most twice, so by Cauchy--Schwarz
+\[
+ \sum_{x,z}C_{xz}^2\le nq+2q(q-1)<3q^2,\qquad
+ \sum_x|R_x|\ge\frac{(nq)^2}{\sum_{x,z}C_{xz}^2}>n^2/3.
+\]
+Route $x$ to $y$ through one of their $d_{xy}=|R_x\cap R_y|$ common images.
+For $t\in R_x$ put $h(x,t)=\sum_{y:\,t\in R_y}1/d_{xy}$.
+Each pair with $d_{xy}>0$ contributes one in total.
+Hence at most $n^2/6$ incidences have weight above six. More than
+$n^2/6$ remain, so for some $t$ we can take $\lceil n/6\rceil$
+starts $x$ with $h(x,t)\le6$ as $S$. They share $t$, and
+$\sum_{y\in S}1/d_{xy}\le6$ for each $x\in S$.
+Since $d_{xy}\le q$, scaling by $q!$ gives integer weights of $O(q\log q)$ bits.
+
+Process $S^2$ in nondecreasing order of $d_{xy}$. Choose a common
+image used fewer than twelve times with first endpoint $x$ and fewer
+than twelve times with last endpoint $y$. Indeed, fewer than $6d_{xy}$
+earlier pairs start at $x$. Together with the current pair they each
+contribute at least $1/d_{xy}$ to the sum bounded by six. Thus $x$ rules out
+fewer than $d_{xy}/2$ images, and so does $y$ by symmetry.
+
+Follow a fixed word from each end to the chosen image, reversing the
+second route. Given a visited address, the word and visit position
+on either half determine its starting endpoint by inversion and hence
+the image. At most twelve opposite endpoints remain. Counting both
+halves gives the bound $2q(L+1)\cdot12$.
+\end{proof}
+
+\begin{lemma}[Routing comparisons]\label{route}
+If $CN\log_2 q\le\sqrt q$ for a sufficiently large absolute $C$,
+a connected loopless multigraph of size $N$ with at least one edge
+can be placed in the orbit graph for a suitable $c\in K^\times$ with
+$c^6\ne1$, in deterministic time $\poly(q)$. The placement uses
+$O(N\log q)$ addresses, avoiding fixed points and both orbits of infinity.
+Each original vertex has a separate tree of copies and each original
+edge has its own edge between the two corresponding trees.
+These comparison edges have pairwise disjoint endpoints.
+\end{lemma}
+\begin{proof}
+Use the subdivision above and $c$ from Lemma~\ref{group}.
+Index the $O(N)$ nodes by distinct elements of $K$. Fix a surjection
+$\sigma:K\to S$ with fibers of size at most six.
+Label node $i$ by $\sigma(g(i))$ for a uniformly chosen polynomial
+$g$ of degree at most three. Route each segment between its labels
+by Lemma~\ref{meet}. Any four distinct nodes get independent labels
+by interpolation. Each label has probability at most $6/q$.
+
+For a fixed segment the probability of visiting any specified
+address is at most
+\[
+            24q(L+1)(6/q)^2=O(L/q).
+\]
+This handles all $O(1)$ forbidden addresses. For two segments with
+no common node, expose the first route. Its $O(L)$ orbit vertices
+touch $O(L)$ addresses by degree three. The second route is still
+independent, so the probability of a shared vertex is $O(L^2/q)$.
+Thus the total failure probability is $O((NL+N^2L^2)/q)<1$ for
+large $C$. Enumerate the $q^4$ polynomials to find a good choice.
+
+All end segments at $u$ contain its labeled edge and form one
+connected region. Different regions are disjoint, since even for
+parallel edges their end segments share no node across regions.
+Each middle segment meets its two regions and no others. Inside it
+take a shortest path between the regions. The interior meets neither.
+Reserve any one edge for comparison and add the two tails to the
+respective regions. Different middle segments have no common
+vertex, so the test edges have disjoint endpoints and the enlarged
+regions remain disjoint. Keep a spanning tree per region.
+We used $O(N)$ routes of length $O(\log q)$.
+\end{proof}
+
+\section{Encoding all comparisons in one polynomial}\label{encoding}
+Let $T$ be the $m=O(N\log q)$ addresses from Lemma~\ref{route} and $e\in T$ the anchor.
+The encoding only needs a connected graph on three-point orbits away from
+infinity, so the two comparisons in our examples may share an endpoint.
+Write $l(x),r(x)$ for the endpoint colors, with $l(e)=l_0,r(e)=r_0$ equal to $0,1$
+in some order. Each used orbit fills a fiber of a cubic map.
+\paragraph{Signed differences.}
+Over any prime field let $V$ consist of all arrays
+$\delta(x)=r(x)-l(x)$ on $T$ before tests or pins. Thus $V$ is
+the sum of the spaces constant on left and on right orbits
+(the summands $-l$ and $r$), and contains $\mathbf1$.
+Use $V^u$ for vector labels.
+
+For $\delta\in V$, start at the zero pin and follow a spanning tree,
+adding $\delta(x)$ going right and subtracting it going left.
+Some labeling gives $\delta$ by definition. Shift it to zero at the
+pin. The tree then recovers that labeling, so even off the tree
+the differences agree. Thus $\dim V$ is the
+number of vertices minus one. The anchor entry fixes the other pin.
+
+Write $P_S(z)=\prod_{t\in S}(z-t)$. Both encodings first design tests
+for a quotient $Z$ of smaller degree.
+\begin{lemma}[Raising the degree cap]\label{padding}
+Suppose lists on a set of $t$ retained rows describe polynomials
+of degree at most $D_*\le k$. If $t\le q-k+D_*$, we can raise the cap
+to $k$ while preserving the bijection and all labels.
+\end{lemma}
+\begin{proof}
+Force zero at $k-D_*$ other rows $\mathcal A$. Multiply the retained
+lists at $x$ by $P_{\mathcal A}(x)\ne0$ and leave remaining rows free.
+The factor theorem gives inverse maps $Z\mapsto P_{\mathcal A}Z$ and
+$f\mapsto f/P_{\mathcal A}$ for every choice of lists.
+\end{proof}
+
+\paragraph{Cubic fibers of the two permutations.}
+For $\rho=A,D$ take $a=1,c$ respectively. The map $\tau_a(X)=a^2/(a-X)$
+has the same orbits as $\rho$ since $\tau_1=A$ and $\tau_c^2=D$.
+In any characteristic $\tau_a^2(X)=a-a^2/X$, so
+\[
+ \phi_\rho(X)=X+\tau_a(X)+\tau_a^2(X)=\frac{F_\rho(X)}{G_\rho(X)}
+       =\frac{X^3-3a^2X+a^3}{X(X-a)} .
+\]
+Each used orbit fills a fiber by degree three. Its representative
+$x_i$ gives a distinct $s_i=\phi_\rho(x_i)$ on this side. Take $x_0=e$.
+
+\begin{lemma}[Cubic fibers]\label{fibers}
+Over any finite extension $E$ of $K$, including $K$ itself, at least
+$2(|E|-1)/3$ parameters $t\in E$ give an irreducible cubic
+$Q_{\rho,t}=F_\rho-tG_\rho$.
+\end{lemma}
+\begin{proof}
+A reducible cubic has a root giving $t=\phi_\rho(x)$, since
+$F_\rho(0)=a^3$ and $F_\rho(a)=-a^3$. Among the $|E|-2$ points outside
+the poles $0,a,\infty$ at most two are fixed and the rest occur in
+triples, giving at most $(|E|+2)/3$ values.
+\end{proof}
+
+\subsection{Recovering one coloring from a passing sum}\label{recover}
+For $p\ge5$ we use Lemma~\ref{scalar} (\S\ref{proof:power}) twice.
+To decode a sum, vary the row to prove the normalized discriminant is a square in $K[X]$.
+To build a basis of $V$, fix the rows and vary the cubic parameter in a cube test.
+The binary logarithm in Lemma~\ref{ternary} comes from routing (Lemma~\ref{route}).
+
+\begin{lemma}[Power test]\label{scalar}
+Let $r\ge2$ divide $Q-1$ and let $d=rc\le\sqrt Q/100$ for a positive
+integer $c$. If $H\in\F_Q[X]$ has degree at most $d$, then
+\[
+  \#\{x\in\F_Q:H(x)\in(\F_Q^\times)^r\}< Q/2+2d\sqrt Q
+\]
+unless $H$ is an $r$th power in $\F_Q[X]$.
+\end{lemma}
+
+\begin{lemma}[Comparisons from a fixed product]\label{ternary}
+For $p\ge5$, $CN\log_2 q\le\min\{k,\sqrt q\}$ and $k\le q/3$,
+the conclusion of Lemma~\ref{graph} holds for a sufficiently large
+absolute $C$.
+\end{lemma}
+
+\paragraph{The lists.}
+Choose $\sigma=\pm1$ with $q\equiv\sigma\bmod3$. Take $E=K$ for
+$\sigma=1$ (split), $E=\F_{q^2}$ for $\sigma=-1$ (nonsplit).
+Write $\bar g=g^q$, also acting on coefficients.
+The cyclic group $\Gamma=\{g\in E^\times:\bar g=g^\sigma\}$ has order
+$m_0=q-\sigma$. Choose $\lambda:E^\times\to(\F_3,+)$ with kernel
+the cubes. It maps $\Gamma$ onto $\F_3$, since the index $1$ or $q-1$
+is prime to three. For $g\in\Gamma$, $\J(g)=g+g^{-1}$ lies in $K$ and determines
+$\{g,g^{-1}\}$ as the roots of $Y^2-\J(g)Y+1$. Their labels are
+opposite, so the two lists
+\[
+ \eqset=\{\J(g):g\in\Gamma,\ \lambda(g)=0\},\qquad
+ \neset=\{\J(g):g\in\Gamma,\ \lambda(g)\ne0\}
+\]
+are disjoint. Put $\good=\eqset\cup\neset$.
+
+\paragraph{One factor for two edges.}
+On $0\xrightarrow{3}1\xleftarrow{27}b$ over $\F_{31}$ take $\lambda(3)=1$.
+The cubic $H=(X^3-3X+1)/19$ has no root in $\F_{31}$, with
+$H(3)=1$ and $H(27)=12=3\cdot16^3$. Fix $P_+(3)=3$ and $P_+P_-=H^2$.
+Irreducibility leaves three choices. Put $Z=P_++P_-$ and $g=P_+(27)/H(27)$.
+\[
+\begin{array}{c|c|c|c|c}
+ b&1-b=\lambda(g)&P_+&P_-&Z(27)/H(27)=g+g^{-1}\\ \hline
+ 0&1&3H&H/3&3+21=24\\
+ 2&-1&3H^2&1/3&5+25=30\\
+ 1&0&3&H^2/3&8+4=12
+\end{array}
+\]
+Inequality accepts the first two lines. In the first, choosing $21$ instead of $3$ at $27$
+would suggest $b=2$, which needs normalized sum $30$. In each factorization the order
+at $3$ fixes the order at $27$.
+
+\paragraph{Why the degree matters.}
+Test $Z(3)=24$, $(Z/H)(27)\in\neset$ and $Z/H\in\good$ everywhere.
+Switching from the first sum to the second only at row $1$ gives $Z_{\rm mix}=24H-1+(X-1)^{30}$.
+It passes but separates $1$ and $-2$, whereas $H(1)=H(-2)=13$ and every genuine sum depends only on $H$.
+Even degree six, the largest in the table, does not suffice.
+Take $Z_*=15+8X-11X^2-6X^3+3X^4-4X^5-3X^6$.
+Substitution gives $Z_*(3)=24$, $(Z_*/H)(27)=25=12+13\in\neset$
+and $(Z_*/H)(\F_{31})=\good\setminus\{1,2\}$, where
+$\good=\{\pm1,\pm2,\pm3,\pm6,\pm7,\pm12,\pm13,\pm15\}$.
+Again $H(3)=H(12)$ but $Z_*(12)=6$. The discriminant has degree $12$,
+far above the limit $\sqrt{31}/100$ in Lemma~\ref{scalar}. For exact agreement below $q/3$ see \S\ref{sec:limits}.
+
+\paragraph{Fixing the scale.}
+For a general graph seek $Z=P_++P_-$ with $P_+P_-=W^2$.
+Take $W\in K[X]$ without zeros in $K$, with $W(e)=1$.
+Choose one $\gamma\in\Gamma$ of label $r_0-l_0\ne0$ and require
+\begin{equation}\label{localpair}
+          Z(x)/W(x)\in\good\quad\text{on all retained rows},
+          \qquad Z(e)=\J(\gamma).
+\end{equation}
+Since $-1$ is a cube, the label alone would allow $3$ and $-3$
+in our example, giving sums $24$ and $7$ at the anchor. Fixing the sum leaves
+$\{\gamma,\gamma^{-1}\}$. Only $\gamma$ has the prescribed label.
+
+\paragraph{Recovering the ordered pair.}
+Divide the discriminant by its value at the anchor $e$.
+\begin{equation}\label{eq:discr}
+ \nu=\gamma-\gamma^{-1},\qquad
+ \Delta=(Z^2-4W^2)/\nu^2\in K[X],\qquad \Delta(e)=1 .
+\end{equation}
+Since $\lambda(\gamma)\ne0$, $\nu\ne0$. At a passing row with
+$Z(x)/W(x)=\J(g)$ we have $(g-g^{-1})^q=\sigma(g-g^{-1})$ and
+$\nu^q=\sigma\nu$. The signs cancel, so $W(x)(g-g^{-1})/\nu$ is a square
+root of $\Delta(x)$ in $K$. The undivided discriminant can be a nonsquare. Over $\F_5$,
+with the zero pin on the right, take a cube root of unity $\gamma$
+of label $-1$. Then $Z(e)=-1$ and $Z(e)^2-4=2$ is a nonsquare.
+
+Let $D_*\ge1$ be an integer with $\deg Z,\deg W\le D_*$ and $2D_*\le\sqrt q/100$.
+Since $\Delta(e)=1$ and $\deg\Delta\le2D_*$, at most $2D_*$ rows give zero.
+If at least $2q/3$ rows pass, at least $2q/3-2D_*>0.52q$ give nonzero squares,
+counting repeated values. Lemma~\ref{scalar} with $r=2$, $d=2D_*$ forces $\Delta$ to be a square in $K[X]$.
+From here on we need just this square and the tests
+on $T$. This distinction allows fewer rows in
+\hyperref[pointwise]{Appendix~\ref*{sec:range}} and
+\hyperlink{proof.high}{Theorem~\ref*{high}}.
+
+Of the two square roots of $\Delta$, choose $U$ with $U(e)=1$. This orders the pair.
+\[
+ P_\pm=(Z\pm\nu U)/2,\qquad P_+P_-=W^2,\qquad P_\pm(e)=\gamma^{\pm1}.
+\]
+Any polynomial square root $U'$ satisfies $(U'-U)(U'+U)=0$ in $K[X]$.
+Hence $U'=U$ or $U'=-U$ globally. The latter would give $P_+(e)=\gamma^{-1}$.
+In the nonsplit case $\bar P_+=P_-$. At a zero of $\Delta$ the two values coincide.
+
+For $Z=24H$ on our path,
+$\Delta=H^2$ and $U=H$ give $P_+=3H$ everywhere.
+For $Z_*$ instead, $Z_*+2H$ has a simple zero at $11$ with derivative
+$6$, and $H(11)=8$. Thus $\Delta$ has a simple zero too.
+
+\paragraph{Encoding a ternary digit in a factor.}
+Suppose first $E=K$ and $H$ occurs once in $W$. Two copies of $H$
+must be shared between $P_+$ and $P_-$. Its exponent in $P_+$
+is $0,1$ or $2$, so its exponent in $g=P_+/W$ is $-1,0$ or $1$.
+In the nonsplit case every copy moved to one side moves a copy of
+$\bar H$ to the other, since $\bar P_+=P_-$.
+
+Take distinct irreducibles $H$ over $E$, normalized by $H(e)=1$.
+Set $H^*=1$ in the split case and $H^*=\bar H$ otherwise, choosing
+one representative per two-element conjugate pair. Put
+\[
+  W=\prod_H HH^*,\qquad R_H=H/H^*,\qquad
+  a_H=\operatorname{ord}_H(P_+)-1\in\{-1,0,1\}.
+\]
+Unique factorization and the values at $e$ give
+\[
+        P_\pm=\gamma^{\pm1}W\prod_H R_H^{\pm a_H}.
+\]
+Conversely every choice of digits gives polynomials with this product
+and order. Their sum lies in $K[X]$ and passes \eqref{localpair},
+since $R_H(x)\in\Gamma$. The multiplicities fix the factors,
+the exact values at $e$ fix the scalars and the nonzero label
+distinguishes the two roots.
+
+\paragraph{A basis starting with the constant column.}
+On our path $\lambda(H)=(0,1)$, so the second difference is
+$1+a_H$ and $b=-a_H$. For the full graph, taking labels gives
+\[
+  \lambda(P_+/W)=\underbrace{\lambda(\gamma)\mathbf1}_{\text{fixed by the pins}}
+             +\sum_H a_H\lambda(R_H).
+\]
+The columns $\lambda(R_H)$ must form a basis of $\{\delta\in V:\delta(e)=0\}$ so each coloring has unique digits.
+Start with all irreducible $Q_t=Q_{\rho,t}$ from Lemma~\ref{fibers} over $E$.
+Each column $\lambda(Q_t(x))$ on $T$ is constant on its side's orbits since
+\[
+ Q_t(\tau_a x)/Q_t(x)=G_\rho(\tau_a x)/G_\rho(x)=(a/(x-a))^3.
+\]
+Vary $t$ with the rows fixed. If these columns fail to span all
+labels on one side, a nonzero functional on its orbits kills every
+column. Lift its coefficients to $a_i\in\{0,1,2\}$. For every irreducible $Q_t$,
+\[
+ \prod_i(F_\rho(x_i)-tG_\rho(x_i))^{a_i}\in(E^\times)^3.
+\]
+The $s_i$ are distinct, so this polynomial in $t$ has a root of
+multiplicity one or two. Its degree is at most $2m$, hence at most
+$\sqrt{|E|}/100$ even rounded up to a multiple of three for large $C$.
+Lemma~\ref{scalar} allows fewer than $0.52|E|$ successes, contradicting Lemma~\ref{fibers}.
+
+Together the columns span $V$. Complete $\mathbf1$ to a basis with
+$\dim V-1$ of them. Normalize each by subtracting its value at $e$
+times $\mathbf1$, i.e.\ take $H=Q_t/Q_t(e)$. Passing from $H$ to $R_H$
+preserves the column in the split case and negates it otherwise, since
+$\lambda(H/\bar H)=(1-q)\lambda(H)$ on $T$.
+
+Independence gives squarefree $W$. Repeated factors would give
+identical columns even across sides. In the nonsplit case conjugate
+factors give opposite columns and a self-conjugate factor gives zero.
+
+\begin{proof}[Proof of Lemma~\ref{ternary} (assembling the table)]
+Copy a coloring to the trees and expand $\delta$ in the basis.
+All basis columns except $\mathbf1$ vanish at $e$, so its coefficient is $r_0-l_0=\lambda(\gamma)$.
+The other coefficients give the digits in $\delta=\lambda(P_+/W)$.
+Each of the $d=\dim V-1\le m-1$ digits uses one cubic or a conjugate
+pair and contributes at most six to each degree. Thus $D_*=\max(1,6d)$ bounds the degrees of $W,P_\pm,Z$.
+Large $C$ gives $D_*\le k$, $2D_*\le\sqrt q/100$ and $m\le q-k$.
+Impose \eqref{localpair} on $q-k+D_*\ge2q/3$ rows including $T$.
+Require equality on copy edges and the permitted outcomes elsewhere on $T$.
+By Lemma~\ref{padding} the lists are $\eqset,\neset$ scaled by
+$P_{\mathcal A}(x)W(x)$, fixed before choosing the tests.
+
+Conversely, divide a fitting $f$ by $P_{\mathcal A}$ and recover the ordered pair.
+Read $\delta=\lambda(P_+/W)$ on $T$. The reciprocal roots have opposite labels,
+so both give the same answer to the equality test. Every comparison passes.
+Factorization expresses $\delta$ in the basis of $V$ with the prescribed anchor entry,
+so the signed sum around each cycle is zero. Propagating from the zero pin
+recovers the unique coloring, with the other pin fixed by $\delta(e)$. Contracting
+and recopying the equality trees preserves $\delta$. Its unique coordinates modulo three
+restore the digits in $\{-1,0,1\}$. With $\gamma$ they restore both summands and $f=P_{\mathcal A}(P_++P_-)$.
+
+Enumerate $E$ for cubic root tests and labels (by powering), and use
+Gaussian elimination for the basis. To decode, compute $P_+$ directly.
+Start at $P_+(e)=\gamma$. In $P_+^2-ZP_++W^2=0$ the multiplier of
+each new coefficient of $P_+(e+t)$ is $2\gamma-Z(e)=\nu\ne0$.
+Solving through order $D_*$ recovers the polynomial in deterministic
+time $\poly(q)$, without factoring it.
+\end{proof}
+
+\subsection{Why the power test works}\label{proof:power}
+\begin{proof}[Proof of Lemma~\ref{scalar}]
+We use Stepanov's method~\cite{stepanov}, cf.\ \cite[\S2.2]{koppartyNotes}
+for squares. Write $n=(Q-1)/r$. Assume at least $Q/2+2d\sqrt Q$
+successes $H(x)^n=1$. Seek $A,B\in\F_Q[X,T]$ making
+$\Psi=A(X,X^Q)+B(X,X^Q)H(X)^n$ vanish to order $m<Q$ at every success.
+At a success $x$, substituting $x+z$ in $\Psi$ leaves the second argument
+$(x+z)^Q=x+z^Q\equiv x\bmod z^m$. As $H(x)^n=1$, it suffices to impose over $\F_Q(X)$
+\begin{equation}\label{jet}
+ A(X+z,X)+B(X+z,X)\big(H(X+z)/H(X)\big)^n\equiv0\pmod{z^m}.
+\end{equation}
+Choose even $m$ with $\sqrt Q/2\le rm\le2\sqrt Q/3$, possible since
+$r\le d\le\sqrt Q/100$. Then $50c\le m<Q/2$. Take
+\[
+ b=rm^2,\quad \deg_X A,\deg_X B<b,\quad
+ \deg_T A<m/2+c,\quad \deg_T B<m/2 .
+\]
+At order $i$ multiply \eqref{jet} by $H(X)^i$. Each occurrence of
+$(H(X+z)-H(X))/H(X)$ costs at least one power of $z$, so all denominators
+clear, adding at most $id$ to the degree. Thus the number of linear
+conditions is at most
+\[
+ m(b+m/2+c)+d\binom m2<mb+dm^2=(m+c)b
+\]
+since $m/2+c\le m$ and $d\ge2$. This leaves a nonzero pair.
+As $rb+d=(rm)^2+d<Q$ and $\deg H^n\le c(Q-1)$, we have
+$\deg\Psi<(m/2+c)Q$. The successes force $\Psi=0$ since
+$cQ/m\le2d\sqrt Q$.
+
+To isolate one factor $H(X)$, raise $-A(X,X^Q)=B(X,X^Q)H(X)^n$ to the
+$r$th power and multiply by $H(X)$. Now $rn+1=Q$ and the coefficients
+of $H$ lie in $\F_Q$, so $H(X)^{rn+1}=H(X^Q)$. Thus
+\[
+ (-A(X,T))^rH(X)=B(X,T)^rH(T)\qquad\text{at } T=X^Q.
+\]
+Both sides have $X$-degree below $rb+d<Q$. Under this substitution
+$X^iT^j$ becomes $X^{i+Qj}$. Division of the exponent by $Q$ recovers $i$
+as the remainder and $j$ as the quotient. Thus the identity holds in $\F_Q[X,T]$.
+
+Keep $X$ free and specialize only $T$. A nonzero coefficient of $A$ or $B$
+as a polynomial in $X$ has $T$-degree below $m<Q/2$. More than $Q/2$ points
+pass the test, so choose a success $t$ where this coefficient stays nonzero.
+As $H(t)=v^r\ne0$ for some $v\in\F_Q$,
+both sides are nonzero and $H=(vB(X,t)/(-A(X,t)))^r$.
+In lowest terms the denominator is constant since the $r$th power is polynomial.
+\end{proof}
+
+\subsection{Linear tests on the same orbit graph}\label{sec:trace}
+The linear construction for characteristics two and three works more
+generally over $K=\F_q$ with $q=p^h$ and $h\ge2$. The absolute trace is onto since its polynomial
+is nonzero of degree below $q$. Thus $y\mapsto y^p-y$, with kernel $\F_p$, has image
+$\ker\Tr$ by dimension. For $1\le u<h$ choose an $\F_p$-linear
+surjection $\ell:K\to\F_p^u$ vanishing on $\F_p$. Write
+$\ell(y)=\eta(y^p-y)$ by extending the induced map on $\ker\Tr$
+linearly to $K$. A row given $y^p-y$ can read $\ell(y)$.
+
+We need one rational solution $G/C$ vanishing at infinity
+(proof in \S\ref{app:estimate}, second use in \S\ref{kernel}).
+\begin{lemma}[Complete trace test]\label{complete}
+Let $K=\F_q$, $q=p^h$, $p$ prime and $h\ge2$. Write $\Tr$ for the absolute trace.
+Put $t=\lceil h/2\rceil$, $P=p^t$, $B=q/P$ and
+$d_h=P/p=p^{\lfloor(h-1)/2\rfloor}\le B$.
+Suppose $C,N\in K[X]$, $1\le c=\deg C\le d_h$ and $\deg N<pc$.
+Then
+\[
+  \Tr(N(x)/C(x)^p)=0\quad(x\in K,\ C(x)\ne0)
+  \iff
+  N=G^p-C^{p-1}G,\quad G\in K[X],\quad \deg G<c .
+\]
+This $G$ is unique. Roots of $C$ may be repeated or lie outside $K$.
+For every $p,h$ the bound on $c$ is sharp uniformly over $C$.
+Whenever the conditions hold and $N\ne0$, the second term dominates, so
+$\deg N=(p-1)c+\deg G$.
+\end{lemma}
+
+\paragraph{Encoding the full space.}
+Use $V$ over $\F_p$, imposing the pins later.
+Here $c$ denotes a degree, independent
+of the scale in $D$. With $m=|T|\ge1$, put
+\[
+ n=u\dim V,\qquad b=3n,\qquad c=b+m,\qquad D_*=(p-1)c-1.
+\]
+
+\begin{lemma}[Linear encoding]\label{additive}
+Suppose $c\le d_h$, $D_*\le k$ and $h(D_*+1)+m\le q-k$.
+There are lists for which the fitting polynomials of degree at most $k$
+are in bijection with $V^u$, with each entry readable on its own row of $T$.
+Restrictions on each entry may be imposed after the rows are chosen.
+Construction and both maps take deterministic time $\poly(q)$.
+\end{lemma}
+\begin{proof}
+\emph{Choose a basis.}
+On each side take $\phi=F_\rho/G_\rho$ from Lemma~\ref{fibers}. Use
+columns $\ell(R(x))$ on $T$ for
+\[
+ R=\frac{\alpha}{\phi-t}=\frac{\alpha G_\rho}{Q_t},\qquad
+ \alpha\in K^\times,\qquad Q_t=F_\rho-tG_\rho\ \text{irreducible over }K.
+\]
+Take as many distinct $t$ as used orbits. The matrix $(1/(s_i-t))_{i,t}$
+is invertible. A vanishing combination of the fractions has numerator
+of degree below the number of zeros $s_i$, and evaluating this zero
+numerator at each pole gives zero coefficients. Varying $\alpha$ and
+applying $\ell$ therefore spans all vector labels on this side.
+
+Together the two pools span $V^u$. Choose a basis greedily, removing
+each chosen denominator from both pools. Each starts with at least
+$2(q-1)/3\ge\sqrt q\ge c=m+3n$ choices, so after fewer than $n$
+steps at least $m$ remain per side and the spanning argument still
+applies. For $m=O(\sqrt q)$ and large $q$ we could even discard
+$(h-1)m$ per side beforehand, since $n\le(h-1)m$ and $hm=o(q)$.
+
+\emph{Store the coefficients.}
+Call the chosen fractions $R_j$ with distinct denominators $Q_j$
+and set $M=\prod_j Q_j$, monic of degree $b$. We need $C=M$ on $T$
+to read the labels and $C\equiv MR_j\bmod Q_j$ to isolate digit $j$.
+Interpolate a monic $S$ of degree $m$ with values $1-\sum_jR_j$
+on $T$. Then $C=M(S+\sum_jR_j)$ is monic of degree $c$ with these
+values and residues. Each residue is nonzero as $Q_j$ divides
+neither $M/Q_j$ nor the numerator of $R_j$.
+
+For basis coordinates $a_j\in\F_p$ put
+\begin{equation}\label{addstore}
+          G_0=M\sum_j a_j R_j,\qquad
+          Z=\frac{G_0^p-C^{p-1}G_0}{M}.
+\end{equation}
+Since $\deg G_0<b$ and $G_0\equiv a_jC\bmod Q_j$, the numerator
+is divisible by $M$ and $\deg Z\le D_*$. At each $x$ with $C(x)\ne0$
+require
+\begin{equation}\label{tracetest}
+                \Tr\big(M(x)Z(x)/C(x)^p\big)=0 .
+\end{equation}
+The argument is $(G_0/C)^p-G_0/C$, so our encoding passes. On $T$,
+where $C=M$, the reading is
+\[
+ \eta(Z(x)/M(x)^{p-1})=\ell(G_0(x)/M(x))=\sum_j a_j\ell(R_j(x)).
+\]
+
+\emph{Recover the coefficients.}
+Conversely any passing $Z$ of degree at most $D_*$ has
+$\deg(MZ)\le pc-m-1$. Lemma~\ref{complete} gives
+$MZ=G^p-C^{p-1}G$ with $\deg G<b$ by the degree formula.
+Modulo each $Q_j$ the ratio $G/C$ is fixed by the $p$th power map,
+hence equals a digit $a_j\in\F_p$. Thus $G-G_0$ is divisible by $M$
+and has degree below $b$, giving $G=G_0$ and exactly \eqref{addstore}.
+
+On polynomials of degree at most $D_*$ the trace tests alone have rank $h(D_*+1)-n$ over $\F_p$. Those on $T$ are independent by interpolation
+($D_*\ge m-1$), since $C=M\ne0$ there and the trace is onto.
+Extend them to a basis, retaining at most $q-k$ rows. List all symbols
+passing \eqref{tracetest} on these rows and restrict readings on $T$ as desired.
+Lemma~\ref{padding} rescales lists and forces zeros. Enumeration, interpolation
+and linear algebra take time $\poly(q)$ in both directions.
+\end{proof}
+
+With the same lists, raising the cap by one multiplies the solution count
+by $q$ (\S\ref{sec:jump}, p.~\pageref{sec:jump}).
+
+\begin{lemma}[Three colors by linear tests]\label{lin:graph}
+For $q=p^h$, $h\ge2$ and sufficiently large absolute $C$, the conclusion
+of Lemma~\ref{graph} holds whenever
+\[
+      CN\log q\le \min\{k/p,d_h,(q-k)/(hp)\}.
+\]
+\end{lemma}
+\begin{proof}
+The bound on $d_h$ forces $h\ge3$. Take $u=2$ for $p=2$, $u=1$
+otherwise. Represent colors by distinct $0,\alpha,\beta\in\F_p^u$.
+Set the first pin to zero and require $\alpha$ at the second.
+For $p\ne3$ add an edge from the first pin to each other vertex to
+restrict its color to these three choices. On each such edge and on the
+anchor, negate the prescribed differences if that edge's copy of the
+first pin is on the right.
+
+Since $d_h\le\sqrt q$, Lemma~\ref{route} places this enlarged graph
+with $m=O(N\log q)$, so $c=3u\dim V+m\le7m$. Thus $D_*<pc$, and
+the three bounds for large $C$ imply $D_*\le k$, $c\le d_h$,
+$h(D_*+1)+m\le q-k$. Apply Lemma~\ref{additive}, requiring zero on
+copies and the permitted differences on comparisons, with zero
+denoting equality. All colors are recovered from the first pin.
+\end{proof}
+
+\subsection{Proof of the complete trace test}\label{app:estimate}
+\begin{proof}[Proof of Lemma~\ref{complete}]
+Write $L(G)=G^p-C^{p-1}G$. Dividing by $C^p$ gives
+$(G/C)^p-G/C$ of trace zero wherever defined. For $0\ne G$ of
+degree below $c$ the second term leads, giving the degree formula
+and uniqueness by additivity.
+
+For a passing $N$ cancel degrees $pc-1$ down to $(p-1)c$.
+At degree $(p-1)c+j$ subtract $L(aX^j)$ with $-a\operatorname{lc}(C)^{p-1}$
+equal to the current coefficient.
+The monomials sum to $G$. Suppose the passing remainder $R=N-L(G)$
+is nonzero. Put $d=(p-1)c-\deg R$, so $1\le d\le P-c$ since $pc\le P$.
+
+Split the trace of $H=R/C^p$ after $t$ terms. We will rule out cancellation
+by comparing exponents modulo $P$. Clear denominators with one spare factor of $C$,
+\[
+ U=C^{P+1}\sum_{j=0}^{t-1}H^{p^j},\qquad
+ V=C^{B+1}\sum_{j=0}^{h-t-1}H^{p^j}.
+\]
+The largest denominators are $C^P,C^B$, so $U,V$ vanish at zeros
+of $C$. Elsewhere on $K$,
+$U+V^P=C^{P+1}\Tr(H)=0$ since $C^{q+P}=C^{P+1}$ there.
+
+For $A=P$ or $B$ the terms have degrees $(A+1)c-(c+d)p^j$, so
+$\deg U=cP-d<q$ and $\deg V=cB-d$. The leading exponent of $U$
+has remainder $P-d\ge c$ modulo $P$. Every exponent of $V$ is
+$i+jB$ with $0\le i<B$, $0\le j<c$. On $K$,
+$(x^{i+jB})^P=x^{iP+j}$ since $x^q=x$. Since $c\le B\le P$, this represents
+$V^P$ in degree below $q$ with every remainder below $c$. The leading
+term of $U$ survives, contradicting uniqueness of interpolation.
+\end{proof}
+
+\paragraph{Sharpness.}
+Choose $a\in K$ with $a^P\ne a$. On $K^\times$,
+\[
+ H=\frac{a^P}{X^{P+1}}-\frac{a}{X^{B+1}}
+   = (a/X^{B+1})^P-a/X^{B+1}
+\]
+as functions by $x^q=x$, so the trace vanishes. The rational function on the
+left has pole order $P+1$ at zero even if $P=B$. Every pole order
+of $Y^p-Y$ is divisible by $p$. For any nonzero polynomial $D$ take
+$C=DX^{P/p+1}$ and $N=C^pH$. This clears the pole and gives
+$\deg N<p\deg C$ since $H$ vanishes at infinity. A representation
+would give $Y=G/C$, impossible. These repeated-root examples cover
+every $c>d_h$.
+
+\paragraph{The same path at Johnson's cutoff.}
+For the two-edge path of Section~\ref{comparison} take $K=\F_{3^9}$ with
+scale $c$ in $D$ of degree nine. The addresses $x=c+1$ and
+$y=-c^2=D^2(x)$ share a right orbit. They avoid fixed points and
+infinity orbits ($0,\infty,\pm1,\pm c$), and $y$ differs from
+$x,-1/c,c/(c+1)$ by the degree of $c$. Pin the left end of $x$
+to $0$ and the common end to $1$. Inequality at $y$ gives terminal
+colors $0,2$ and left-to-right differences $(1,1),(1,-1)$.
+
+Now $u=1$, $m=n=2$, $\deg C=8\le d_h=81$, $D_*=15$.
+Extend the two reading-row trace checks, independent by interpolation,
+to a basis of $9\cdot16-2=142$ checks and force three zeros elsewhere.
+Since $14<\log_2(3^9)<15$ and
+$4\cdot18^2\cdot15<3^9<4\cdot19^2\cdot14$, the cutoff is $\D(3^9)=18$.
+There are two polynomials. Keeping only readings and forced zeros would
+allow adding $(X-x)(X-y)$ to $Z$. Keeping all lists unchanged and raising
+$k$ to $19$ gives $2\cdot3^9=39\,366$ polynomials (\S\ref{sec:jump}).
+
+\subsection{Completing the proof of Theorem~\ref*{single}}\label{completion}
+\begin{proof}[Proof of Lemma~\ref{graph}]
+For $p\ge5$ use Lemma~\ref{ternary}. For $p=2,3$ use
+Lemma~\ref{lin:graph}, since $d_h\ge\sqrt q/p$ and
+$(q-k)/(hp)\ge2q/(3p\log q)\ge\sqrt q/p$ for large $q$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{single}]
+Compose Lemmas~\ref{logic} and~\ref{graph} with $N=O(s)$. The
+bijections take time $\poly(q)$ in both directions. The input
+comparisons read the bits on separate rows.
+\end{proof}
+
+At Johnson's bound this gives NP- and $\#\mathrm P$-completeness
+by Corollary~\ref{cor:decision}. Weighting those same rows in
+\eqref{eq:identity} gives VNP-completeness by Corollary~\ref{cor:vnp}.
+
+\clearpage
+\paperpart{The cost of programmability}\label{part:cost}
+Changing $S_2$ from $\{0,1\}$ to $\{2\}$ on page~1 turns equality into XOR.
+We can similarly fix the program inputs of a universal circuit in Theorem~\ref{single}.
+Even programs the compiler never emits must give one polynomial per accepting input.
+
+\section{One table for many circuits}\label{programs}
+Use $s$ data rows and $b$ switch rows, all distinct, each with
+fixed disjoint lists labeled $0,1$. Program $u\in\bit^b$ opens
+only list $u_j$ at switch $j$, changing nothing else.
+Both lists stay open at data rows and read out $x\in\bit^s$.
+
+A table is \emph{universal for size $s$} if some
+$U_s:\bit^b\times\bit^s\to\bit$ satisfies two conditions.
+For \emph{every} $u$, readout maps fitting polynomials of degree at most $k$
+bijectively onto inputs accepted by $U_s(u,\cdot)$, which has circuit
+size $O(s)$ with an absolute constant. Every $n$-input circuit $\mathcal C$ of size at most $s$ must have
+a program $u_{\mathcal C}$ realizing it with unique zero padding,
+\begin{equation}\label{eq:program}
+ U_s(u_{\mathcal C},x)=\mathcal C(x_1,\ldots,x_n)
+                     \land\bigwedge_{n<i\le s}\neg x_i .
+\end{equation}
+
+\begin{theorem}[Optimal field sizes]\label{opt}
+Let $k=\D(q)$ and allow the field to be chosen. For a separate table
+require the same bijection and readout on the actual inputs, with one symbol
+per data label. For universal tables we impose no bound on data list sizes.
+The least field sizes are as follows.
+\begin{center}\normalfont
+\begin{tabular}{@{}ll@{}}
+\toprule
+Requirement & Field size\\
+\midrule
+A separate table for each circuit of size at most $s$, worst case
+  & $\Theta(s^2\log s)$\\
+One universal table & $\Theta(s^2\log s)$\\
+One universal table with one symbol per switch label & $\Theta(s^2\log^3 s)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+The first row maximizes over circuits after minimizing over fields
+and tables. Each construction uses one symbol per data label and a field
+depending only on $s$. Both universal constructions attain the optimal switch count
+$\Theta(s\log s)$. The orders persist if any singleton requirement is relaxed
+to at most $H$ symbols per label for fixed $H\ge1$.
+\end{theorem}
+
+The first and last orders hold even on squares of odd primes
+(Appendix~\ref{odd-layout}). For the middle one use a trace bit.
+Over $\F_{16}$, with trace first, $\mathsf{1***}$ allows
+eight symbols, leaving three bits for data.
+\begin{theorem}[Fixed circuits and trace switches]\label{sharp}
+Let $s\ge2$, $q=4^m$ and $\min\{k,\sqrt q\}\ge Cs$ for a sufficiently
+large absolute $C$. The following bounds suffice with one symbol per data label.
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\setlength{\topsep}{1pt}
+\item $q-k\ge Cs$ for a separate table for each circuit of size at most $s$.
+\item $q-k\ge Cs\log s$ for one universal table with $O(s\log s)$ switches,
+each partitioning $K$ into two affine hyperplanes over $\F_2$.
+\end{itemize}
+Construction, programming and both directions of the bijection take
+deterministic time $\poly(q)$. Conversely, over any finite field,
+if the two lists at each switch cover $K$, every universal table requires
+$q-k\ge(1-o(1))s\log s$, even with arbitrary data lists.
+\end{theorem}
+
+Over prescribed fields Theorem~\ref{single} lets us turn program
+inputs into switches, allowing larger lists per label.
+\Needspace{6\baselineskip}
+\begin{theorem}[One table over a prescribed field]\label{main}
+For a sufficiently large absolute $C$, over any given $K$, if $s\ge2$ and
+\[
+            Cs\log s\log q\le\min\{k,\sqrt q\},\qquad k\le q/3 ,
+\]
+there is a universal table for size $s$ with $O(s\log s)$ switches.
+Construction, programming and both maps take deterministic time
+polynomial in $q$.
+\end{theorem}
+
+For $\D(q)\le k\le q/3$, $q\ge C's^2\log^5s$ suffices by the
+calculation for Theorem~\ref{single} with size $O(s\log s)$.
+
+\paragraph{Fitting a program at degree $O(s)$.}
+An invertible binary matrix $\Phi$ maps $u$ to controls and inversions.
+For every $u,x$ we find the records before solving for the polynomial.
+\[
+ u\ \xrightarrow{\text{Lemma~\ref{controls}}}\ \underbrace{\Phi u}_{\text{controls and inversions}},
+ \quad
+ (x,\Phi u)\ \xrightarrow{\text{\S\ref{placement}}}\ \underbrace{a}_{\text{records and data}},
+ \quad
+ (a,u)\ \xrightarrow{\text{Lemma~\ref{controls}}}\ \underbrace{U}_{\text{one polynomial}} .
+\]
+The middle step packs $O(s\log s)$ signals into $O(s)$ records. Fixing any program leaves
+$O(s)$ gates. To compile, use $\Phi^{-1}$ to set controls with zero inversions.
+After \S\ref{gate} one can skip the proof of Lemma~\ref{transfer} and resume
+at \S\ref{affine}. Section~\ref{sec:cost} proves optimality.
+\section{Programming with trace bits}\label{sec:binary}
+Put $P=2^m$, $F=\F_P$ and $K=\F_{P^2}$. Each symbol in $K$ has two coordinates over $F$.
+The first stores a site's record. For $u=0$ the second reads a linear combination of neighboring
+records. A program can flip bits of the second reading without changing the first.
+
+\subsection{Two readings of one symbol}
+Let $X$ be a set of $n$ sites on $\PP^1(F)$, and let
+$\rho_1,\ldots,\rho_G$ be fractional linear maps of order two over $F$.
+Given arbitrary weights $\lambda_{xj}\in F$, define
+\begin{equation}\label{eq:neighbor}
+           (Ma)_x=\sum_{j=1}^G\lambda_{xj}a_{\rho_j(x)}
+              \quad (x\in X), \qquad a_y=0\text{ off }X.
+\end{equation}
+Use zero rows of $M$ at data sites $D\subseteq X$.
+
+\begin{lemma}[Two readings]\label{transfer}
+In this lemma $F=\F_P$ may have any characteristic and $K=\F_{P^2}$.
+Put $\ell=(4G+2)n$ and assume $P\ge4\ell$.
+There are $2\ell$ distinct addresses $T\subset K$, one per site
+and the rest auxiliary. A site reads its symbol as $(a_x,c_x)\in F^2$
+by an invertible $F$-linear map. Each auxiliary row imposes one
+nonzero homogeneous $F$-linear condition on its symbol.
+Among polynomials $Z$ of degree below $\ell$ passing these conditions,
+every $a\in F^X$ occurs exactly once and $c=Ma$.
+All the maps and conditions can be found in deterministic time $\poly(q)$.
+\end{lemma}
+
+For instance, $c_x=a_y+\alpha a_z$ with $\alpha\in F\setminus\F_2$
+identifies both bits $a_y,a_z$. One list can therefore test $a_x=a_ya_z$.
+Four extra bits specify a truth table.
+
+Auxiliary sites allow affine neighbors $e-\xi x$ as well (\S\ref{affine}).
+
+\subsection{An identity forced by trace checks}\label{kernel}
+In characteristic two put $P_T=\prod_{t\in T}(z-t)$. For the zero program use $U=Z^2+P_T Z$.
+On $T$ read $Z(t)=\sqrt{U(t)}$. Off $T$, $U/P_T^2=(Z/P_T)^2+Z/P_T$ has trace zero.
+
+\begin{lemma}[Kernel of the trace checks]\label{kernel-lemma}
+Let $|T|=2\ell\le P/2$ and $\deg U<3\ell$. For $v\notin T$ set
+\begin{equation}\label{external}
+ E_v(U)=\Tr_{K/\F_2}\big(U(v)/P_T(v)^2\big).
+\end{equation}
+All $E_v(U)$ vanish if and only if $U=Z^2+P_T Z$ for a unique
+polynomial $Z$ of degree below $\ell$.
+\end{lemma}
+\begin{proof}
+For $\ell=0$ only zero is possible. Otherwise apply
+Lemma~\ref{complete} with $p=2$, $h=2m$, $C=P_T$ and $N=U$.
+Here $c=2\ell\le P/2=d_h$. For $U\ne0$ the degree rule gives
+$\deg Z<3\ell-2\ell=\ell$.
+\end{proof}
+
+\subsection{Independent control of the second readings}\label{sec:control}
+Apply the readings and tests of Lemma~\ref{transfer} to $\sqrt{U(t)}$ on $T$.
+We no longer assume that one polynomial $Z$ of degree below $\ell$ gives all these
+values. Impose $c|_D=0$. Taking square roots is $\F_2$-linear, so all these tests
+are binary linear. Select $b$ bits $\pi c$ in a binary basis at sites in $X\setminus D$.
+Throughout, $n=|X|$ counts the original sites. Extra sites may be counted
+as auxiliary rows if each imposes one nonzero homogeneous $F$-linear
+condition and every $a$ still has a unique extension with $c=Ma$ on $X$.
+
+\begin{lemma}[Independent controls]\label{controls}
+We can fix some external checks $E_v$ to zero and use exactly $b$
+others as switches so that for every program $u\in\bit^b$ and every first array $a\in F^X$ there is exactly
+one passing polynomial $U$ of degree below $3\ell$. It satisfies
+\begin{equation}\label{eq:offset}
+                         \pi c=\pi Ma+\Phi u
+\end{equation}
+for an invertible binary matrix $\Phi$. The construction uses
+$(4\ell-|D|)m$ external addresses and takes deterministic time $\poly(q)$.
+\end{lemma}
+\begin{proof}
+Work over $\F_2$ on the space $\mathcal U$ of polynomials of degree below $3\ell$ passing on $T$.
+Interpolation on $T$ makes the bits of $(a,\pi c)$ independent since $\pi$ avoids $D$.
+Each of the $2\ell-n$ auxiliary rows and $|D|$ data rows removes $m$ bits independently,
+so $\dim\mathcal U=(4\ell+n-|D|)m$.
+
+When all external checks vanish, Lemmas~\ref{transfer} and~\ref{kernel-lemma} give exactly
+one $U_a=Z_a^2+P_T Z_a$ for each $a$, with $c=Ma$. Hence the bits of $a$ and the external checks span
+$\mathcal U^*$, since their common kernel is $\{U_0\}=\{0\}$.
+
+Extend $(a,\pi c)$ to a basis of $\mathcal U^*$ with external checks $B_0$.
+Keep $(a,B_0)$ and complete it with $b$ external checks $B_1$ in place of $\pi c$.
+Fix $B_0=0$ and use $B_1$ as switches.
+
+On the subspace $a=0$, $B_0=0$, both $B_1$ and $\pi c$ give coordinates.
+Let $W_u$ be its unique element with $B_1=u$. The change of coordinates gives
+$\pi c(W_u)=\Phi u$ for an invertible binary matrix $\Phi$.
+For general $a$ the unique solution is $U_a+W_u$, giving \eqref{eq:offset}.
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Polynomial & First readings & Selected bits & Switches $B_1$\\
+\midrule
+$U_a$ & $a$ & $\pi Ma$ & $0$\\
+$W_u$ & $0$ & $\Phi u$ & $u$\\
+$U_a+W_u$ & $a$ & $\pi Ma+\Phi u$ & $u$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Gaussian elimination gives $\Phi$ and the $\dim\mathcal U-nm=(4\ell-|D|)m$ checks in
+$B_0,B_1$. Each switch splits $K$ into two affine hyperplanes by a nonzero trace functional.
+Leave all remaining external checks free. They vanish on $U_a$, so they depend only on $u$.
+
+For $U=U_a+W_u$, one polynomial $Z$ of degree below $\ell$ gives all the
+values $\sqrt{U(t)}$ on $T$ if and only if $u=0$. For $u=0$ take $Z_a$.
+Conversely, any such $Z$ forces $c=Ma$ by Lemma~\ref{transfer}, so \eqref{eq:offset} gives $\Phi u=0$ and $u=0$.
+\end{proof}
+
+\subsection{A two-input gate with six switches}\label{gate}
+Use $P=2^{10}$ with basis $1,\alpha,\ldots,\alpha^9$.
+Store bits $x,y$ at $D=\{1,\alpha\}$ with $c|_D=0$, and bit $z$ at $0$. Translations by $1,\alpha$
+give $(Ma)_0=x+\alpha y$. By Lemma~\ref{controls} the low six bits of $c_0$ are \mbox{$(x,y,0,0,0,0)+\Phi u$}.
+\begin{center}
+\begin{tikzpicture}[x=1.12cm,y=1cm,font=\small]
+\foreach \x/\w/\bitname/\lab in {0/1/i/{x+i},1/2/j/{y+j},2/4/{t_{00}}/{t_{00}},3/8/{t_{10}}/{t_{10}},4/16/{t_{01}}/{t_{01}},5/32/{t_{11}}/{t_{11}}}{
+\node[text=teal] at (\x+.5,1.43) {$\w$};
+\node at (\x+.5,.94) {$\bitname$};
+\ifnum\x<2
+ \fill[gold!8] (\x,0) rectangle ++(1,.68);
+\else
+ \fill[mist] (\x,0) rectangle ++(1,.68);
+\fi
+\draw[ink!60] (\x,0) rectangle ++(1,.68);
+\node at (\x+.5,.34) {$\lab$};}
+\node[gold] at (1,-.28) {arguments};
+\node[anchor=east,text=teal] at (-.2,1.43) {weight};
+\node[anchor=east,text=ink] at (-.2,.94) {$\Phi u$};
+\node[teal] at (4,-.28) {truth table};
+\node[anchor=east,text=ink] at (-.2,.34) {$c_0$};
+\node[anchor=west,text=ink] at (6.2,.34) {$\cdots$};
+\node[anchor=west] at (7,.57) {\setlength{\arraycolsep}{3.4pt}$\begin{array}{r|cccccc}
+ \text{switch alone}&1&2&3&4&5&6\\\hline
+ \text{column of }\Phi&33&23&48&62&21&18\\
+ i&1&1&0&0&1&0\\
+ t_{11}&1&0&1&1&0&0\\\hline
+ \text{omitted check}&0&1&1&1&1&0
+\end{array}$};
+\node[anchor=north] at (5.78,-.59) {$u_1\cdots u_6\mapsto\Phi u\qquad
+ \text{\textcolor{teal}{equality}}\ \ 110001\mapsto36\qquad
+ \text{\textcolor{teal}{XOR}}\ \ 100111\mapsto24\qquad
+ \text{\textcolor{teal}{AND}}\ \ 011011\mapsto32$};
+\end{tikzpicture}
+\end{center}
+Read $\Phi u=(i,j,t_{00},t_{10},t_{01},t_{11})$ in order of increasing weight.
+The test $z=t_{x+i,\,y+j}$ defines the output for all 64 programs.
+To realize $z=f(x,y)$ set $t_{rs}=f(r+i,s+j)$. Since $\Phi$ is invertible,
+each choice of shift and truth table determines one program.
+
+XOR the active columns of $\Phi$. At $u=0$ we have $W_0=0$ and $z=0$. Switch 5 alone gives $21=1+4+16$.
+Weight $1$ flips $x$ and weights $4,16$ set $t_{00}=t_{01}=1$.
+Thus $z=1$ exactly when $x+1=0$, giving $z=x$.
+For XOR, $33\oplus62\oplus21\oplus18=24=8+16$ sets $t_{10},t_{01}$.
+With $z=1$, equality and XOR reproduce page~1 and AND accepts only $(1,1)$.
+
+The last row agrees with $i+t_{11}$ on each column, hence on every program by linearity.
+For $z=x$ we need $t_{11}=1+i$, so imposing zero here would rule out every program for this gate.
+Page~\pageref{six-parameters} gives the parameters and counts the surviving programs.
+\section{Recovering neighbors by interpolation}\label{sec:transfer}
+Interpolation mixes every input into every reading. How can we pick out
+just one neighbor? In characteristic two, to read $a_1$ at $0$ using
+the shift $z\mapsto z+1$, we will get the fractions
+\[
+             \frac{1}{(z-x)(z+1-y)}\qquad (x,y\in X).
+\]
+Only $(x,y)=(0,1)$ gives $1/z^2$. All other fractions have at most
+a simple pole at zero. We show how to read the coefficient of $1/z^2$
+using auxiliary points away from the sites.
+
+\begin{proof}[Proof of Lemma~\ref{transfer}]
+For $n=0$ take $Z=0$. Otherwise choose a point outside $X$ and
+all $\rho_j(X)$ as infinity, conjugating the maps accordingly.
+This is possible since $(G+1)n<P+1$. Write $\bar z=z^P$,
+$\tau(z)=z+\bar z$ and $P_S(z)=\prod_{v\in S}(z-v)$.
+
+\paragraph{Out to the auxiliary points and back.}
+Take an $\ell$-set $A\subset F$ containing $X$. For $B$ take $2n$
+points of $F\setminus A$ and, per involution $\rho$, $2n$ unused
+nonrational pairs $t,\bar t$ with $\bar t=\rho(t)$.
+Indeed for $\rho(z)=(az+b)/(cz+e)$ the equation $z^P=\rho(z)$
+has $P+1$ distinct projective roots. A repeated finite root would
+satisfy $cz^P=a$, contradicting $ae-bc\ne0$. When $c=0$ the $P$
+finite roots are joined by infinity. Iteration gives $z^{P^2}=z$.
+At most two roots are rational since they must be fixed by $\rho$.
+Thus $P\ge4\ell$ leaves room for greedy choices. Set $T=A\cup B$.
+
+Fix $\beta_0\in K\setminus F$. Write $Z=g+\beta_0 f$ with $f,g\in F[z]$
+of degree below $\ell$. On $A\setminus X$ require $f=0$. At the
+sites read $a_x=f(x)/P_A'(x)$ and $c_x=g(x)/P_B(x)$.
+Interpolation on $A$ and on $B$ gives
+\begin{equation}\label{interp}
+ f(t)=P_A(t)\sum_{y\in X}\frac{a_y}{t-y}\quad(t\in B),\qquad
+ c_x=-\sum_{t\in B}\frac{g(t)}{(t-x)P_B'(t)}.
+\end{equation}
+We will use $g(t)$ to bring back $f(\bar t)$, introducing
+$\bar t-y=\rho(t)-y$ as the second denominator.
+
+\paragraph{Two lines at a pair.}
+For each pair choose a representative $t$, a direction $d_t\in K^\times$
+and a weight $\lambda_t\in F$. Require
+\[
+ Z(t)\in d_t F,\qquad
+ \overline{Z(\bar t)}\in d_t(\bar\beta_0+\lambda_t)F .
+\]
+The two symbols on the left differ by $(\beta_0-\bar\beta_0)f(t)$,
+so the complementary lines determine them uniquely. Explicitly,
+\begin{equation}\label{orbit-value}
+ g(t)=\lambda_t f(t)+(\bar\beta_0+\lambda_t)
+                         \frac{d_t}{\bar d_t} f(\bar t).
+\end{equation}
+Indeed, adding $\beta_0 f(t)$ gives
+$d_t\tau((\beta_0+\lambda_t)f(t)/d_t)$. Adding $\bar\beta_0 f(t)$
+instead gives $d_t(\bar\beta_0+\lambda_t)\tau(f(t)/d_t)$.
+Set $g(\bar t)=\overline{g(t)}$. At rational $v\in B$ require
+$g(v)=w_v f(v)$ with $w_v\in F$.
+
+\paragraph{Reading the double pole.}
+Fix $\rho=\rho_j$. For $x,y\in X$ put
+\[
+ R_{xy}(z)=\frac{1}{(z-x)(\rho(z)-y)},\qquad
+ Q(z)=P_X(z)\prod_{y\in X}(z-\rho^{-1}(y)).
+\]
+Each $R_{xy}$ lies in $V=\{p/Q:p\in F[z],\ \deg p<2n\}$.
+Indeed $1/(\rho(z)-y)$ has linear denominator and numerator of
+degree at most one since $\rho(\infty)\notin X$.
+Substitute the $f(\bar t)$ term of \eqref{orbit-value} into
+\eqref{interp}. Its contribution from $a_y$ to $c_x$ over this
+group of pairs is $\Lambda(R_{xy})$, where
+\begin{equation}\label{matrix-change}
+ \Lambda(R)=\sum_t\tau\left(b_t(\bar\beta_0+\lambda_t)
+                 \frac{d_t}{\bar d_t}R(t)\right),\qquad
+ b_t=-\frac{P_A(\bar t)}{P_B'(t)} .
+\end{equation}
+The sum uses one representative per pair. Its partner supplies
+the conjugate summand in the trace.
+
+At each $s\in X$ with $\rho(s)\in X$, the polynomial $Q$ has a
+double zero. Only $R_{s,\rho(s)}$ cancels both factors. Thus to
+implement the weights of this involution it suffices to realize
+the functional
+\[
+ R\longmapsto\sum_{s\in X:\,\rho(s)\in X}
+       \lambda_{sj}\frac{(QR)(s)}{(Q R_{s,\rho(s)})(s)} .
+\]
+
+\paragraph{Two choices per pair.}
+Choose $\alpha\in K\setminus F$ of nonzero trace. One of $\beta_0$
+and $1+\beta_0$ works. Then $v=\alpha/\bar\alpha$ is neither $1$ nor
+$-1$. On the basis $z^k/Q$, $0\le k<2n$, put
+\[
+  C_t=\frac{b_t}{Q(t)}(1,t,\ldots,t^{2n-1})^{\mathsf T}.
+\]
+These columns form an invertible scaled Vandermonde matrix over $K$.
+For $d_t=1$ or $\alpha$, the actual column of $\lambda_t$
+in \eqref{matrix-change} is respectively
+\[
+           C_t+\overline{C_t}
+       \quad\text{or}\quad
+           v C_t+v^{-1}\overline{C_t}.
+\]
+Since $v\ne v^{-1}$, the pairs $(1,1)$ and $(v,v^{-1})$ are independent over $K$.
+Thus $C_t$ lies in the span of the two choices. Replace one column at a time.
+If both choices lay in the span of the other columns, so would $C_t$,
+contradicting invertibility.
+
+All entries now lie in $F$. Subtract the functional at zero weights
+and solve for the $\lambda_t$ over $F$. This realizes any prescribed
+functional, in particular the one selecting the double poles.
+
+\paragraph{Cancelling the remaining terms.}
+The $\lambda_t f(t)$ terms in \eqref{orbit-value} and the rational
+points contribute $\Psi(1/((z-x)(z-y)))$ to the same coefficient,
+where now $t$ ranges over all pair representatives and
+\[
+ \Psi(R)=-\sum_t\tau\left(\frac{\lambda_t P_A(t)}{P_B'(t)}R(t)\right)
+         -\sum_{v\in B\cap F}w_v\frac{P_A(v)}{P_B'(v)}R(v).
+\]
+These fractions have denominator $P_X^2$ and numerator degree below
+$2n$. Evaluation at the $2n$ rational points is invertible on this
+space by interpolation. Since every $P_A(v)/P_B'(v)$ is nonzero,
+we can choose the $w_v$ to make $\Psi$ vanish on the whole space.
+
+Each $a$ determines $f$ on $A$ and $g$ on $B$. The latter values respect
+conjugation, so their unique interpolant lies in $F[z]$. This gives exactly
+one $Z$ and $c=Ma$. Each auxiliary row imposes one nonzero homogeneous
+$F$-linear condition. Enumeration, interpolation and linear algebra take time $\poly(q)$.
+\end{proof}
+
+\Needspace{9\baselineskip}
+\paragraph{Parameters of the six-switch example.}\leavevmode
+\phantomsection\label{six-parameters}%
+Use $\alpha^{10}=\alpha^3+1$, $\beta^2+\beta=\alpha^7$,
+$\bar v=v^P$, $\beta_0=\bar\beta=\beta+1$.
+To obtain $Z=f+\beta g$, scale the target by $\beta\bar\beta$
+and divide the interpolant $g_0+\bar\beta f$ and auxiliary lines by
+$\bar\beta$ before squaring. Thus $g=g_0/(\beta\bar\beta)$
+and $c_x=g(x)/P_B(x)$.
+
+Number $a+\beta b$ by $a+1024b$ in binary with constant terms low.
+Use $A=\{0,\ldots,29\}$, $B\cap F=\{30,\ldots,35\}$.
+For $h=1,\alpha$ take the six smallest $t=a+\beta h$ with $t<\bar t$.
+Set $d_t=1$ for each group's first three, $\beta$ for its last three.
+Use $\lambda_t$ values $(1014,998,354,703,461,653)$ and
+$(508,305,33,851,785,335)$ respectively, and weights
+$w_v=843,1014,853,637,277,180$ in order on $B\cap F$.
+
+Here $n=3$, $G=2$, $\ell=30$ and $(4\ell-2)m=1180$.
+The checks at $(31337r+27183)\bmod 2^{20}$, $0\le r\le1180$ except $r=1179$,
+form a basis of the external checks on $\mathcal U$.
+Use the first six in order as $B_1$ and the remaining 1174 as $B_0$.
+
+For each unit vector $u$, solve $a=0$, $B_0=0$, $B_1=u$ for $W_u\in\mathcal U$.
+To read a column of $\Phi$ on p.~\pageref{gate}, compute
+$c_0(W_u)=\sqrt{W_u(0)}/(\beta P_B(0))\in F$. Take the square root first. The quotient must have zero $\beta$-coordinate.
+In switch order the quotient codes are $673,343,368,574,277,914$.
+Modulo $64$ these give $33,23,48,62,21,18$, the columns of $\Phi$.
+
+At $r=1179$ evaluate \eqref{external} directly on $W_u$, without a square root.
+This gives $(0,1,1,1,1,0)$ at address $273346$. Adding $U_a$ changes none of these checks.
+The columns of $\Phi$ are independent, so $(a,\pi c,B_0)$ gives coordinates as in Lemma~\ref{controls}.
+
+For fixed $x,y,i,j$, half the truth tables give $z=1$. Thus 128 of the 256 program--input pairs are accepted.
+For fixed $f$, the four programs realizing $z=f(x,y)$ correspond to the four shifts $(i,j)$.
+Put $(r,s)=(1+i,1+j)$. Then $E_{273346}=i+t_{11}=1+r+f(r,s)$.
+Imposing zero retains one program per pair $(r,s)$ with $f(r,s)\ne r$.
+Eight functions qualify at each pair, so $4\cdot8=32$ programs survive, realizing every function except $z=x$.
+
+For the original table, 25 forced zeros raise the cap from $89$ to $\D(2^{20})=114$ by Lemma~\ref{padding}.
+
+\Needspace{20\baselineskip}
+\subsection{Affine neighbors in any characteristic}\label{affine}
+To reuse sites across levels we need to read addresses of the form
+$e-\xi x$. We implement these reads using the involutions of Lemma~\ref{transfer}.
+For $X\subset F$ one can include terms at $e-\xi x$ for fixed
+$\xi\in F^\times$ and $e\in\Omega\subseteq F$, provided the sets
+$\xi^iX$ for $0\le i\le3$ are pairwise disjoint.
+Discard all terms outside the \emph{original} $X$ before adding sites.
+This removes $e=0$ in characteristic two. For each of the $r$ sites
+with affine terms add the two intermediate sites on
+\[
+ x\xrightarrow{\mu_x/z}u_x=\mu_x/x
+  \xrightarrow{\xi\mu_x/z}\xi x\xrightarrow{e-z}e-\xi x .
+\]
+Here $0\notin X$. Use $\mu_x=1$ unless $1/x\in X\cup\xi X$, when
+$\mu_x=\xi^2$ puts $u_x$ in $\xi^2X\cup\xi^3X$. Each choice is injective.
+A collision $1/x=\xi^2/y$ would give $y\in X\cap\xi^2X$.
+
+Require $a=c$ at new sites. At $\xi x$ read the weighted affine
+sum, at $u_x$ copy $a_{\xi x}$, and at $x$ add $a_{u_x}$ to the
+original reading. This order gives a unique extension of every $a$.
+Apply Lemma~\ref{transfer} with $n'=n+2r$, $G'\le G+4+|\Omega|$
+involutions, $\ell=(4G'+2)n'$ and $P\ge4\ell$.
+At each new site $a=c$ imposes one nonzero homogeneous $F$-linear
+condition. Thus the $2r$ new sites count among the $2\ell-n$ auxiliary
+rows, as required in \S\ref{sec:control}.
+
+\Needspace{10\baselineskip}
+\section{Packing a universal circuit into the table}\label{sec:logic}
+A separate site for each gate of the universal circuit would cost a logarithmic
+factor in the degree. We pack blocks from different levels into one site by
+giving them the same two child sites.
+\begin{lemma}[Universal circuit]\label{universal}
+For $s\ge2$ there is a Boolean circuit $V_s(\sigma,x)$ of size $O(s\log s)$
+with $s$ data inputs $x$ and $O(s\log s)$ program bits $\sigma$. Every $n$-input
+circuit of size at most $s$ has a program realizing it on the first
+$n$ data bits and requiring zeros on the rest. Construction and
+programming take deterministic polynomial time. For every fixed $\sigma$,
+the function $V_s(\sigma,\cdot)$ has a circuit of size $O(s)$.
+\end{lemma}
+
+\begin{proof}
+Following Valiant~\cite{uc}, program both gates and wires.
+Take $s$ data blocks, then $s+1$ programmable gates. Pad with constant-zero gates to
+$w=2^d$ blocks, the least power of two above $2s$. Give each programmable
+gate four truth table bits and each input a flag $p_i$ and a mask $\epsilon_i$.
+With $\widehat x_i=x_i\oplus\epsilon_i$ and $o$ the output of the last programmable gate, set
+$V_s(\sigma,x)=o\land\bigwedge_{i=1}^s(\neg p_i\lor\neg\widehat x_i)$.
+
+\paragraph{Successive uses.}
+Each block has four source-return pairs $(S,R)$. A data block starts with source $\widehat x_i$.
+In a gate block the first two sources copy the arguments, $S_A=R_A$ and $S_B=R_B$. The third, $S_O$, gives the output.
+Padding sets $S_O=0$ but keeps both copies. Spare sources are zero.
+
+In topological order link each producer to its uses in argument order,
+e.g.\ $i\to A_1\to B_1\to A_4$. Each arrow copies a source to a return.
+This is a \emph{forward partial matching}. Each source sends and each return
+receives at most once, strictly forward. Ignore unused arguments, zero spare
+gates, copy the output at the last programmable gate and set $p_i=[i>n]$.
+
+\paragraph{Two swaps and a local wire.}
+Number positions from zero. In a leaf (one block) the four returns
+use $0,1,2,2$ control bits, respectively. At $R_j$ a code $h$ with
+$1\le h\le j$ selects $S_{h-1}$. All other codes give zero.
+With $W>1$ blocks, give pair $2i,2i+1$ position $i$ in each of two
+child networks of $W/2$ blocks. Write $\widehat S_i^c,\widehat R_i^c$
+for the source and return in child $c\in\bit$, each XORed with its own
+mask bit in $\sigma$. Per pair, three bits $\lambda,\rho,\tau$ swap sources,
+swap returns and enable the local wire, respectively (cf.~\cite[Fig.~2]{switches}).
+\[
+ \widehat S_i^c=S_{2i+(c\oplus\lambda)},\qquad
+ R_{2i}=\widehat R_i^\rho,\qquad
+ R_{2i+1}=
+ \begin{cases}
+ S_{2i}&\tau=1,\\
+ \widehat R_i^{1\oplus\rho}&\tau=0.
+ \end{cases}
+\]
+\paragraph{Programming the wires.}
+Set all masks to zero and $\tau=1$ exactly for within-pair arrows.
+The others form a bipartite multigraph of maximum degree two on sending
+and receiving pairs. Alternate colors $0,1$ on paths and even cycles,
+as in Bene\v{s} routing~\cite[Theorem~3]{routing}. Two parallel edges take different colors.
+
+Each color gives a forward partial matching in its child. At each pair
+the assignments from sources to colors and from colors to returns are
+partial permutations. Extend both to permutations to obtain $\lambda,\rho$.
+A local arrow overwrites only an unclaimed return. With masks zero,
+unmatched returns get zero in the leaves and, inductively, from unused child returns.
+\paragraph{Every return uses only earlier sources.}
+Treat a network's sources as inputs. Even with variable controls,
+a path from $S_j$ to $R_i$ requires $j<i$. With the program fixed, $R_i$
+is a constant or one such bit, possibly complemented. This holds in a leaf.
+In each child the return at $i$ uses only child sources at $j<i$. Those
+come from parent positions $2j,2j+1<2i$. Only $R_{2i+1}$ may also use
+$S_{2i}$. Swaps and masks preserve both properties.
+
+At the root, compute each return before its source, in position order.
+The arguments precede their gate output. Once the root sources are known,
+the send equations fix all sources from the top down, then the returns
+are fixed from the leaves up, including unused signals.
+Substituting the literals and constants leaves $O(s)$ gates
+for a fixed program. The full circuit uses $O(w)$ gates per level,
+$O(w\log w)$ in total. Construction and programming take polynomial time.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Apply Theorem~\ref{single} to $V_s$ with all its inputs free.
+Its size $S=O(s\log s)$ gives $CS\log q=O(s\log s\log q)$.
+For each program bit open only the list with its chosen label.
+The bijection restricts to the inputs accepted with that program.
+\end{proof}
+
+\subsection{Reusing addresses across levels}\label{placement}
+At depth $j$, label a block by the $d-j$ bits of its index within its
+network, least significant first, followed by the $j$ colors from the root.
+Every $d$-bit word occurs once per level. Passing to child $c$ drops the
+first bit $a$ and appends $c$. For pair $r\in\bit$ within a block the rule is
+\[
+  \underbrace{(j,av,r,c)}_{\text{parent, pair and color}}
+  \ \longleftrightarrow\
+  \underbrace{(j+1,vc,2a+r)}_{\text{child and position}} .
+\]
+Indeed, in block $2b+a$ the pair has index $4b+2a+r$. This is a bijection,
+so each child position belongs to just one parent.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
+ cell/.style={draw=ink!60,rounded corners=2pt,minimum width=1.75cm,
+ minimum height=.58cm,inner sep=2pt},
+ every node/.style={inner sep=2pt}]
+ \node[cell,fill=mist] (x) at (-1.6,0) {$\textcolor{gold}{0}v$};
+ \node[cell,fill=mist] (y) at (1.6,0) {$\textcolor{teal}{1}v$};
+ \node[anchor=east,text=ink] at (-2.85,0) {Level $j$};
+ \node[anchor=east,text=ink] at (-2.85,-1.45) {Level $j+1$};
+ \node[anchor=east,text=ink] at (-2.85,-2.00) {block $b$};
+ \node[text=ink] at (-1.6,.57) {block $2b$};
+ \node[text=ink] at (1.6,.57) {block $2b+1$};
+ \foreach \x/\b in {-1.6/0,1.6/1}{
+   \draw[ink!60,rounded corners=2pt] (\x-.875,-1.16) rectangle (\x+.875,-1.74);
+   \draw[ink!45] (\x,-1.16)--(\x,-1.74);
+   \node[text=gold] at (\x-.44,-1.45) {$0,1$};
+   \node[text=teal] at (\x+.44,-1.45) {$2,3$};
+   \node at (\x,-2.00) {word $v\b$};
+   \draw[thick,gold] (x.south)--(\x-.44,-1.15);
+   \draw[thick,teal] (y.south)--(\x+.44,-1.15);
+ }
+ \draw[ink!30] (3.05,.24)--(3.05,-2.14);
+\node[anchor=west,text=ink,font=\small\bfseries] at (3.36,.40) {Pair $6,7$ in block $1$};
+ \node[anchor=west] at (3.36,-.10) {$a=r=1$, hence position $3$ in each child.};
+ \node[anchor=west] at (3.36,-.67) {With $(\lambda,\rho,\tau)=(0,1,1)$ the pair checks};
+ \node[anchor=west] at (3.36,-1.30) {$\widehat S_3^0=S_6,\quad\widehat S_3^1=S_7,$};
+ \node[anchor=west] at (3.36,-1.88) {$R_6=\widehat R_3^1,\quad R_7=S_6.$};
+\end{tikzpicture}
+\end{center}
+\paragraph{Addresses.}
+Use one site per word and residue $t=j\bmod R$, with $R=64$ to fit both
+child records and controls. Level $j$ uses slot $\lfloor j/R\rfloor$ among $L_0=1+\lfloor d/R\rfloor$ slots.
+All nonleaves there read the same two sites at $t'=(t+1)\bmod R$ in the slot for $j+1$.
+
+Since $2^d=O(s)$, increasing $C$ gives $m\ge d+27$.
+Choose $\alpha$ of degree $m$ in $F=\F_{2^m}$ and put
+$[b_1\cdots b_k]=\sum_i b_i\alpha^{k-i}$. With six bits for $t$ set
+$A_t=\alpha^{d+8}+\alpha^d[t]$ and $x_t(z)=A_t+[z]$ for a $d$-bit word $z$.
+Shifting the word gives
+\[
+ x_{t'}(vc)-\alpha x_t(av)=A_{t'}-\alpha A_t-a\alpha^d+c .
+\]
+Only $t,a,c$ affect this offset. At each root data block $x$ put a private input
+at $y=x+\alpha^{d+6}$ and an optional check at $y+\eta$, $\eta=\alpha^{d+7}$.
+These two marker bits distinguish the three types. Use translations for
+inputs and checks. For the set $X$ of all these sites, $\alpha^i X$ has
+high bit $d+8+i$ for $0\le i\le3$, so \S\ref{affine} supplies both child
+reads.
+
+\begin{proof}[Constructions for Theorem~\ref{sharp}]
+The $Rw$ block sites, private inputs and auxiliary sites of \S\ref{affine}
+use $O(s)$ sites and $O(1)$ maps. Thus $\ell=O(s)$ and $P\ge4\ell$
+for large enough $C$.
+
+\paragraph{Records.}
+Number bits from zero in the basis $1,\alpha,\ldots,\alpha^{m-1}$.
+Store four sources and four returns per block in the low $8L_0$ bits of $a_x$.
+Zero all other bits, including absent slots. For singleton input labels use
+$a_y=x_i$, $c_y=0$ and a zero row of $M$. Give the two child strings and
+the private input weights $1,\alpha^{8L_0},\alpha^{16L_0}$ respectively,
+all others zero. This partitions the low bits of $c_x$ as follows.
+\[
+ \underbrace{8L_0+8L_0}_{\text{children}}+
+ \underbrace{1}_{\text{input}}+
+ \underbrace{6L_0}_{\text{routing}}+
+ \underbrace{4}_{\text{root controls}}
+ =22L_0+5\le d+27\le m .
+\]
+For these records both control fields of $(Ma)_x$ are zero.
+Each block checks its own returns and, at a nonleaf, the sources at
+its two positions in each child. Root blocks check their sources too.
+Use the same input reading for the source and padding test. Require
+$o=1$.
+\paragraph{A fixed circuit.}
+Hardwire the controls with masks zero. Label the $n$ inputs and zero the rest.
+Since $c=Ma$, Lemma~\ref{universal} fixes all records and Lemma~\ref{transfer} gives one $Z$ per accepting input.
+For $2\ell$ rows at cap $\ell-1$, Lemma~\ref{padding} needs $k\ge\ell-1$ and $q-k\ge\ell+1$.
+
+\paragraph{A universal table.}
+Take the private inputs as $D$ in Lemma~\ref{controls}.
+In the second readings select controls in their fields and each mask at
+the bit it modifies in the parent's reading. Each nonleaf uses six controls
+and the eight source and return bits in its halves of both child records,
+even when a local wire overrides a return. A leaf uses $0+1+2+2=5$ controls.
+Each programmable gate adds four bits for $S_O=t_{R_A,R_B}$. A root data block adds $p_i$ in
+the root control field and $\epsilon_i$ at bit $16L_0$, the input itself.
+
+The bijection in \S\ref{placement} makes these coordinates distinct. Let $\pi$ select them
+in program order. With $w$ blocks per level this gives
+\[
+ b=(14d+5)w+4(s+1)+2s \quad\text{switches}.
+\]
+In \eqref{eq:offset}, $\Phi u$ sets the controls and masks the other selected bits.
+Each child source has one parent, which constrains its masked value.
+In the figure, $\widehat S_3^1=S_7$ with mask one fixes $S_3^1=S_7\oplus1$.
+Take this pair at level 63 with $d=64$. In slot 1 at residue zero, child~0
+with leaf selector $h=3$ enforces $R_3^0=S_2^0$. The local wire $R_7=S_6$
+bypasses this return, but its value is still fixed.
+Thus the lists enforce the equations of Lemma~\ref{universal} with $\sigma=\Phi u$, giving
+\[
+                    U_s(u,x)=V_s(\Phi u,x).
+\]
+For each $u,x$ the equations fix $a$. Lemma~\ref{controls} then fixes $U$, including
+the unselected bits of $c$. It fits exactly when the output and padding tests pass.
+The data rows recover $x$. For fixed $u$ the size is $O(s)$ by Lemma~\ref{universal}.
+Compile by taking $u=\Phi^{-1}\sigma$ for the zero-mask program.
+\paragraph{When the trace checks fit.}
+By Lemma~\ref{padding}, $2\ell+(4\ell-|D|)m$ tests at cap $3\ell-1$ need
+$k\ge3\ell-1$ and $q-k\ge(4\ell-|D|)m-\ell+1$.
+The first follows from $k\ge Cs$. For the second, $q-k\ge C_0s\log q$ suffices.
+If $k\le q/2$, this follows from $\log q\le P$ and $P\ge Cs$.
+If $P\le A s\log s$ for fixed $A$, then $\log q=O(\log s)$, so $q-k\ge Cs\log s$ suffices.
+
+The lift can cost too much when $m/\log s\to\infty$. Adding $P_TH$, $\deg H<\ell$,
+preserves $U$ on $T$. To avoid a second solution for an accepting input, the retained
+checks \eqref{external} need rank $2m\ell$ on these variations. Thus $q-k\ge(2m-1)\ell+1$ by Lemma~\ref{padding}.
+
+\paragraph{More sites for fewer checks.}
+For $k>q/2$ and $P>A s\log s$, use the fixed construction for $V_s$.
+Recompute $d,L_0,\ell$ for $S=|V_s|=O(s\log s)$ and zero all inputs outside $(\sigma,x)$.
+
+At each private program site $y$ replace the list by a switch fixing only
+the low bit of $a_y$, a nonzero binary
+linear functional of the symbol. The zero row gives $c_y=0$. Include $y+\eta$
+before adding affine neighbors. There require first reading zero and
+second reading $a_y\in\{0,1\}$ by translation with weight one. This
+determines both symbols and gives $U_s(\sigma,x)=V_s(\sigma,x)$ with
+the same fixed-program bound.
+
+Now $\ell=O(s\log s)$. Choose $A$ so $P\ge4\ell$ and $k\ge\ell-1$,
+then $C$ for $q-k\ge\ell+1$ and the earlier regime. Scaling preserves hyperplanes.
+All lists and maps use deterministic time $\poly(q)$.
+\end{proof}
+
+\Needspace{12\baselineskip}
+
+\section{Matching bounds on field size}\label{sec:cost}
+\begin{proof}[Proof of Theorem~\ref{opt}]
+For the first two upper bounds take the first power of four above
+$As^2\log s$. For large $A$ we have $\D(q)\ge Cs$ and
+$q-\D(q)\ge Cs\log s$, so Theorem~\ref{sharp} applies.
+For singleton switches use a separate table for $V_s$ of
+Lemma~\ref{universal}, of size $S=O(s\log s)$, at cost
+$O(S^2\log S)$. Turn its program rows into switches. The bijection
+restricts to each $\sigma$ and the lemma gives size $O(s)$ for
+$V_s(\sigma,\cdot)$.
+
+For the converse, $k+1$ rows determine a polynomial of degree at most $k$.
+Thus a family using at most $w_x$ symbols on each row $x\in I$
+has size at most $q^{\max\{0,k+1-|I|\}}\prod_{x\in I}w_x$,
+completing $I$ to $k+1$ rows if needed.
+
+For a separate table take OR on $n=\lfloor(s+1)/2\rfloor$ bits, $s\ge3$.
+With at most $H$ symbols per data label, any $k+1$ data rows give
+$2^n-1\le(2H)^{k+1}$, automatic if $k\ge n$.
+Thus $k\ge n-1$ for $H=1$, and $k=\Omega_H(s)$ for fixed $H$.
+Now $q\ge n$ and $q>4k^2\log q$ give $q=\Omega_H(s^2\log s)$.
+
+\paragraph{Programs accepting zero.}
+We allow data lists of any size in universal tables.
+For large $s$ put $t=\lceil\log s\rceil$, $L=\lfloor s/(t+4)\rfloor$
+and $w=\lfloor L/t\rfloor$. Use $L$ selector inputs and $t$ groups of $w$ data bits.
+For each selector independently pick one bit per group.
+Reject exactly when a selector and all its chosen bits are one.
+From $a=1$, use $t$ AND gates per selector for this conjunction $v$
+and one gate to set $a$ to $a\land\neg v$.
+The size is $L+tw+1+L(t+1)\le L(t+4)\le s$ since $tw\le L$ and $L\ge1$.
+
+To distinguish two rules, pick a selector where they differ. Set only
+that selector and the bits chosen for it by the first rule to one.
+Only the first rule rejects. Thus $M=w^{Lt}$ functions are distinct. Since $Lt\sim s$ and $w\sim s/(\log s)^2$,
+\begin{equation}\label{eq:cost}
+ \log M=Lt\log w=(1-o(1))s\log s .
+\end{equation}
+Take one program per function. All accept $0^s$, so $b\ge\log M$.
+Disjoint switch lists give $M$ distinct polynomials, hence $M\le q^{k+1}$. At $k=\D(q)$ we get $s\log s=O(\log M)=O(\sqrt{q\log q})$.
+This forces $q=\Omega(s^2\log s)$ since $\log q=O(\log s)$ whenever $q\le s^2\log s$.
+
+Order switches by the sizes of their unions of lists,
+$h_1\le\cdots\le h_b$. If $k<b$ then
+$M\le\prod_{i=1}^{k+1}h_i\le h_{k+1}^{k+1}$.
+With at most $H$ symbols per switch label,
+$k+1\ge\log M/\log(2H)$, also true for $k\ge b$.
+At $k=\D(q)$ use $q\ge s$, $k+1\le2k$ for large $s$ to get
+$q=\Omega(s^2\log^3s/\log^2(2H))$ even for growing $H$.
+For $H=1$ we get $q\ge(8-o(1))s^2\log^3s$ by
+$\log q\ge(2-o(1))\log s$.
+\end{proof}
+
+\begin{proof}[Necessity in Theorem~\ref{sharp}]
+Put $r=q-k-1$. Polynomials of degree at most $k$ supported on
+the switches form a space $V$ of dimension $\max\{0,b-r\}$ over $K$,
+by vanishing at $q-b$ addresses. Add any $g\in V$ to a solution for
+$0^s$. The translate fits some program by coverage, with the same input.
+Uniqueness requires distinct programs for distinct translates, so
+$q^{\max\{0,b-r\}}\le2^b$ and $r\ge b(1-1/\log q)$.
+Use $q\ge s$ and $b\ge\log M$ in \eqref{eq:cost}.
+
+For binary affine hyperplanes the linear parts of the switch
+labels give $L:V\to\F_2^b$, injective by the same uniqueness.
+Translation by $g$ bijects solutions for $u$ with those for
+$u+L(g)$ preserving inputs. Programs in one coset thus accept
+identical inputs, so $\log M\le b-\max\{0,b-r\}\log q\le r$.
+For the role of coverage see Section~\ref{sec:limits}.
+\end{proof}
+
+\subsection{Counting the available symbols}
+For $k=O(s)$, $b\ge\log M>k$ eventually. All but at most $k$ switches
+have width at least $h_{k+1}\ge M^{1/(k+1)}=s^{\Omega(1)}$.
+Let $R_0$ be the product of the $s$ zero-label data list sizes.
+Then $M\le R_0 q^{\max\{0,k+1-s\}}$. Thus $R_0<M$ implies
+$d=k+1-s>0$ and $d\log q\ge\log M-\log R_0$.
+
+If $\log R_0=o(s\log s)$, as for uniformly subpolynomial lists, this gives
+$q\ge(18-o(1))s^2\log s$ at $k=\D(q)$.
+We may assume $q\le s^2\log^2s$. Then $M\le q^{k+1}$ gives
+$k=\Omega(s)$, so $\log q\sim2\log s$ and $k\ge(3/2-o(1))s$.
+Whenever $1\le d=k+1-s\le b$, the data rows and the first $d$
+switches determine the polynomial. This gives
+$M\le R_0\prod_{i=1}^d h_i$ and therefore $h_d\ge(M/R_0)^{1/d}$.
+For $\log R_0=o(s\log s)$ and $k=O(s)$ this leaves at most $k-s$
+switches below width $(M/R_0)^{1/d}=s^{\Omega(1)}$.
+
+At $k=\lceil\sqrt q\rceil$, $M\le q^{k+1}$ gives $q=\Omega(s^2)$
+even for arbitrary data lists, sharp for $q=4^m$ by Theorem~\ref{sharp}.
+
+\subsection{Weighting programs and inputs}\label{sec:joint}
+Open both lists at every switch. Give label $a\in\bit$ weight $P_{j,a}$
+at switch $j$ and $Y_{i,a}$ at data row $i$, including padding.
+Put one on other allowed cells and zero elsewhere.
+Each surviving graph identifies its program and input. The bijection for
+\emph{all} settings, including those never issued by the compiler, gives over any commutative semiring
+\begin{equation}\label{eq:joint}
+ \NW_{q,k}(X(P,Y))=
+ \sum_u\Bigl(\prod_j P_{j,u_j}\Bigr)
+       \sum_{x:U_s(u,x)=1}\prod_{i=1}^{s}Y_{i,x_i}.
+\end{equation}
+Recover \eqref{eq:identity} by setting $P_{j,a}=[a=(u_{\mathcal C})_j]$
+from \eqref{eq:program} and padding weights to one.
+
+In the $\F_{27}$ example weight $\{0,1\}$ in row 2 by $P_0$ and $\{2\}$
+by $P_1$. We get
+\[
+ P_0(Y_{1,0}Y_{2,0}+Y_{1,1}Y_{2,1})
+ +P_1(Y_{1,0}Y_{2,1}+Y_{1,1}Y_{2,0}).
+\]
+Adding $0$ to the second list gives five accepted pairs.
+The pairs $(0,00)$ and $(1,00)$ share the zero line. Under this row-by-row
+weighting, the shared cell would need $P_0+P_1$, which a projection cannot assign.
+
+Theorem~\ref{sharp} uses one cell per $Y_{i,a}$. In \eqref{eq:joint}
+the $M$ programs for $0^s$ give distinct monomials of coefficient one.
+Over any coefficient field a projection of $\NW_{q,k}$ onto the joint polynomial needs $M\le q^{k+1}$
+since each source monomial contributes at most one term. At $k=\D(q)$ this forces
+$q=\Omega(s^2\log s)$ as in the proof of Theorem~\ref{opt}.
+The count need not apply to a single $W_{\mathcal C}$.
+
+\paragraph{Prescribed fields.}
+For $q=4^m$, $\sqrt q\ge Cs$, $k=q-\lceil Cs\rceil$,
+Theorem~\ref{sharp} gives a table for each circuit of size at most $s$.
+For large $s$, a universal table with covering switches is impossible
+here since it needs $q-k=\Omega(s\log s)$.
+
+At Johnson's cutoff, does $q\ge Cs^2\log s$ suffice for universality
+over every prescribed field with arbitrary data lists?
+Theorem~\ref{main} gives $Cs^2\log^5s$. Removing $\log q$ from
+the degree bound of Theorem~\ref{single} is open even for one
+circuit over a prime field. Placement by graph minors
+needs $\Omega(N\log N)$ addresses even for some size-$N$ graphs of
+Lemma~\ref{logic} when $q=\poly(N)$ (Section~\ref{sec:limits}).
+
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Where & Result & Page\\
+\midrule
+Appendix~\ref{sec:range} & A degree range for VNP-completeness & \pageref{sec:range}\\
+\S\ref{discussion} & Interpolation at the two extremes & \pageref{discussion}\\
+Appendix~\ref{costNW} & Field size for nonnegative projections & \pageref{costNW}\\
+\S\ref{sec:directHC} & Hamiltonian cycles with $q=m^{2+o(1)}$ & \pageref{sec:directHC}\\
+Appendix~\ref{sec:det} & Deterministic constructions near degree $q$ & \pageref{sec:det}\\
+\S\ref{sec:limits} & Limits of the row and graph constructions & \pageref{sec:limits}\\
+Appendix~\ref{grids} & A direct proof in fixed characteristic & \pageref{grids}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\Needspace{13\baselineskip}
+\begingroup\small
+\phantomsection\addcontentsline{toc}{section}{Author statements}
+\paragraph{Use of generative AI.}
+We used generative AI to develop proofs, seek counterexamples,
+write verification code and draft and revise the paper.
+
+\paragraph{Verification.}
+A Lean~4 formalization covers all 35 numbered results in this paper,
+including the universal constructions and the completeness theorems.
+The \href{https://github.com/dolonet/science/blob/fad3bc39e9369ed1401ba3b12e6a59c5c5bb8cd0/computer-science/andreev/STATEMENTS.md\#statement-index}{statement index}
+links each result to its formal statement and proof and notes where
+the arguments differ. For example, the Lean proof of
+Corollary~\ref{boolean} uses majority, while the proof here uses
+modular counting.
+The ancillary files of arXiv~v1 contain an earlier, partial formalization.
+Finite checks cover examples, wiring, controls and orbit encodings.
+
+\par\endgroup
+\clearpage
+\appendix
+\titleformat{\section}{\bfseries\Large}{Appendix~\thesection}{.75em}{}
+\phantomsection\addcontentsline{toc}{part}{Appendices}
+\fancyhead[R]{\footnotesize\itshape Programmable polynomial graphs\enspace$\cdot$\enspace Appendices}
+
+\section{Degrees near the interpolation limit}\label{sec:range}
+At $k=q-1$, interpolation gives $\NW_{q,q-1}=\prod_x\sum_y X_{x,y}$.
+Just $\lceil q^{1/3}\rceil-1$ linear constraints at $k=q-\lceil q^{1/3}\rceil$
+give VNP-completeness.
+
+\begin{theorem}[Degree range for projections]\label{thm:range}
+Use either indexing of Corollary~\ref{cor:vnp} and let $0\le k(q)<q$.
+Suppose there are constants $A>1$ and $0<\theta<1$ such that
+for every sufficiently large $t$ there is a field size $q$ in the
+sequence with
+\begin{equation}\label{window}
+      t\le q\le t^A,\qquad \min\{k(q)+1,q-k(q)\}\ge q^\theta .
+\end{equation}
+Then
+$\NW_{q,k(q)}$ is VNP-complete under nonuniform $p$-projections
+over every coefficient field.
+\end{theorem}
+For fixed $p$ it suffices to meet the degree condition at all large
+$q=p^{2^j}$ since these sizes grow by squaring.
+Conversely, Proposition~\ref{windows} shows that projecting onto every
+large $\HC_m$ with $q=m^{O(1)}$ using nonnegative real constants
+requires \eqref{window}.
+
+\begin{proposition}[A bound at each field size]\label{pointwise}
+For $0\le k<q$ put
+\begin{equation}\label{eq:room}
+ B(q,k)=\frac{1}{\log_2 q}
+        \min\left\{k,\sqrt q,\frac{q-k}{\log_2 q}\right\}.
+\end{equation}
+For an absolute $\varepsilon>0$ and all sufficiently large prime powers
+$q$, the representation of Theorem~\ref{single} exists whenever
+$2\le s\le\varepsilon B(q,k)$. The programmable representation of
+Theorem~\ref{main} exists whenever $s\ge2$ and
+$(s+2)\log_2(s+2)\le\varepsilon B(q,k)$. The retained addresses may
+be chosen nonuniformly. Given these addresses the constructions and
+both maps take deterministic polynomial time in $q,s$.
+\end{proposition}
+\begin{proof}
+Apply Lemma~\ref{logic}, starting with Lemma~\ref{universal} for programming.
+The comparison graph has size $N=O(\varepsilon B(q,k))$.
+For $p=2,3$ use Lemma~\ref{lin:graph}, since $d_h\ge\sqrt q/p$,
+$h\le\log q$ and $p$ is bounded.
+
+For $p\ge5$ use the placement and factors of Lemma~\ref{ternary}.
+For small $\varepsilon$ the rows $T$ (including the anchor) and cap satisfy
+\[
+ |T|+D_*=O(N\log q)\le\min\{k,\sqrt q/200,(q-k)/(10\log q)\}.
+\]
+Sample $a=q-k+D_*-|T|>2(D_*+1)\log q$ independent uniform addresses.
+Each $Z$ of degree at most $D_*$ failing $Z(x)/W(x)\in\good$ on more than
+$q/3$ rows passes throughout with probability at most $(2/3)^a$.
+By the union bound $q^{D_*+1}(2/3)^a<1$, one sample excludes all such
+$Z$ for every program. Retain its distinct rows and $T$, at most
+$q-k+D_*$ in all. Impose \eqref{localpair} throughout and comparisons
+on $T$. After Lemma~\ref{padding} every surviving quotient passes the
+root test at least $2q/3$ times, enough for Section~\ref{recover}.
+Genuine encodings pass everywhere.
+\end{proof}
+
+\paragraph{A quadratic-size cycle test.}
+For $\HC_m$, $m\ge2$, supplement the $m^2$ arc bits $z_{uv}$ with a tour
+$v_0,\ldots,v_{m-1}$ in $\lceil\log(m+1)\rceil$-bit words, $v_0=1$,
+$v_m=v_0$. Sort $(v_j,v_{j+1})$ by source, padding to a power of two
+with $(0,0)$. Require padding zeros then sources $1,\ldots,m$.
+The destinations have the same multiset by cyclic shift.
+For each sorted real pair $(u,a)$ check $z_{uv}=[v=a]$ for all $v$.
+A binary prefix tree decodes $a$ into all $m$ indicators in $O(m)$ gates.
+Batcher's $O(m\log^2 m)$ comparisons~\cite{batcher} take $O(\log m)$
+gates each, giving $O(m^2)$ gates overall. Each cycle has one tour
+starting at one. Use the arc weights of Corollary~\ref{cor:vnp}
+and unit tour weights.
+
+\begin{proof}[Proof of Theorem~\ref{thm:range}]
+Take $t=m^{6/\theta}$, raised to a fixed minimum if needed.
+By \eqref{window}, $q=m^{O(1)}$ and
+\[
+ B(q,k)=\Omega(q^{\min\{\theta,1/2\}}/\log^2 q)
+         =\Omega(m^3/\log^2 m).
+\]
+Apply Proposition~\ref{pointwise} and hardwire its rows.
+The membership proof of Corollary~\ref{cor:vnp} works for all $k<q$.
+\end{proof}
+Each large $q$ meeting the degree condition gives $\HC_m$ for
+$m=\lfloor c\sqrt{B(q,k)}\rfloor$ with absolute $c>0$.
+
+\subsection{Lower bounds for bounded-depth circuits}
+Potukuchi~\cite[Theorem~3]{potukuchi} treats $\mathrm{AC}^0[\oplus]$
+at fixed ratios $k/q\in(0,1)$ and singles out ratios of order $1/\log q$.
+\begin{corollary}[Modular gates]\label{boolean}
+Fix a depth $d$, a prime $\ell$ and $0<\theta<1$. If
+$\min\{k+1,q-k\}\ge q^\theta$, then for all sufficiently large prime
+powers $q$ any depth-$d$ circuit deciding existence on the $q^2$ cells
+with unbounded fan-in AND, OR and $\mathrm{MOD}_\ell$ gates and unary
+NOT gates has size at least $\exp(q^\eta)$ for some $\eta=\eta(d,\ell,\theta)>0$.
+Taking $\theta=1/3$ and $\ell=2$ gives the XOR bound at $k=\D(q)$ and
+$k=\lfloor q/\log_2 q\rfloor$.
+\end{corollary}
+\begin{proof}
+Take $r=3$ if $\ell=2$ and $r=2$ otherwise. A running residue tests
+$\mathrm{MOD}_r$ in linear size. Use Proposition~\ref{pointwise} with
+$n=\lfloor cB(q,k)\rfloor$ bits for small $c>0$.
+Replace labels $1,0$ in data row $i$ by $z_i,\neg z_i$ respectively,
+other allowed cells by one and forbidden cells by zero. Only graphs
+reading $z$ survive, so existence tests $\mathrm{MOD}_r(z)$.
+Apply Smolensky's bound~\cite{smolensky} at $n\ge q^{\Omega(1)}$
+with one extra layer of negations.
+\end{proof}
+
+\paragraph{Without readout.}
+Allow $0,1$ and at most $H$ copies of each signed literal per table.
+Require existence exactly when $\exists w\,\mathcal C(z,w)=1$.
+At $k=\D(q)$ the worst-case minimum field size for $|\mathcal C|\le s$
+is $\Theta_H(s^2\log s)$ for fixed $H\ge1$. The separate tables of
+Theorem~\ref{opt} use each sign once by substituting only in the $z$
+rows, retaining one polynomial per accepting witness.
+
+Conversely, test even parity in linear size. Choose one graph per even
+$n$-bit input. It uses a literal of every bit since a missing bit could be
+flipped, hence determines the input. For $k<n$ mark one such cell for
+each of the first $k+1$ bits. Interpolation at these distinct rows determines
+the polynomial, giving
+$2^{n-1}\le(2H)^{k+1}$, immediate also for $k\ge n$. Hence $k\ge n-2$
+for $H=1$ and $k=\Omega_H(n)$ in general, so $q=\Omega_H(n^2\log n)$.
+
+\subsection{Degrees at the two extremes}\label{discussion}
+If $k+1=q^{o(1)}$ throughout and $q=\poly(m)$, the $q^{k+1}=\exp(m^{o(1)})$
+monomials cannot project onto $(m-1)!$ cycle monomials.
+
+At the other end, put $r=q-k-1$. Let $h_x$ list the $r$ coefficients
+above degree $k$ of the Lagrange basis polynomial at $x$.
+The values $y_x$ fit the cap exactly when $\sum_x y_xh_x=0$.
+In any row order the partial sum is the \emph{state}.
+At a fixed cut equal states admit identical suffixes, even under fixed lists.
+Start with weight one at zero. At row $x$ add $y h_x$ for each choice $y$,
+multiply by $X_{x,y}$ and sum incoming weights per state~\cite{wolf}.
+The final weight at zero gives $\NW_{q,k}$ in $O(q^{r+2})$ operations
+($q$ rows and choices, $q^r$ states), hence VP for bounded $r$.
+Reductions can skip infinitely many easy indices.
+
+For $k=q-2$ the values must sum to zero since each leading coefficient
+is $-1$ by $(z^q-z)'=-1$. Over $\F_5$ allow $\{-1\}$ in one row and
+$\{0,1\}$ elsewhere. Exactly one of the four bits is one. Any bijection
+with two-bit strings splits the solutions two against two for each bit.
+No row does.
+
+\section{Field size under projections}\label{costNW}
+
+\subsection{Nonnegative projections of weighted verifiers}
+At $k=q-\lceil q^{1/3}\rceil$ the optimum below is $s^{3+o(1)}$.
+
+\begin{proposition}[Nonnegative projections]\label{nonneg}
+Fix either indexing of Corollary~\ref{cor:vnp} and $0\le k(q)<q$.
+Let $Q(s)$ be the least field size $q$ in the sequence for which every
+$W_{\mathcal C}$ with $|\mathcal C|\le s$ is a projection of
+$\NW_{q,k(q)}$ by variables and nonnegative real constants.
+Each circuit may use its own projection. If
+$\min\{k+1,q-k\}=q^{\alpha+o(1)}$ for some $0<\alpha\le1/2$, then
+\[
+                         Q(s)=s^{1/\alpha+o(1)} .
+\]
+\end{proposition}
+\begin{proof}
+Take $q\asymp s^{1/\alpha+\eta}$ in the sequence for fixed $\eta>0$.
+Then $B(q,k)=s^{1+\alpha\eta+o(1)}$ since $\alpha\le1/2$ and logarithms
+cost $s^{o(1)}$. Apply Proposition~\ref{pointwise} with constants zero and one.
+
+\paragraph{Cutting a monomial.}
+By nonnegativity every graph of nonzero weight gives a target monomial.
+For a homogeneous target of degree $d$ fix a row order and cut after
+the $j$th variable, $1\le j<d$. Record the last row $t$ of the prefix
+and the state $\sum_{x\preceq t}y_x h_x$ from \S\ref{discussion}.
+There are at most $q\,q^{q-k-1}=q^{q-k}$ records. Within one record
+two graphs $f,g$ can exchange suffixes. Indeed, let $L_f$ interpolate
+the prefix of $f$ followed by zeros. Equal states say precisely that
+$\deg(L_f-L_g)\le k$. Then $g+L_f-L_g$ fits the cap and takes its
+entries from the two graphs, so its weight is nonzero.
+Nonnegativity keeps the resulting monomial in the target.
+
+\paragraph{Forcing agreement across a cut.}
+We combine this code constraint~\cite{wolf} with overlapping blocks
+inspired by~\cite{kpr}. For a positive multiple $v$ of six, form $v$
+blocks from $[v]$. Start block $i$ with $i$ and add six independent
+uniform indices with replacement. Some choice makes every $v/2$ blocks
+cover at least $2v/3$ indices. Failure puts all blocks indexed by $I$
+inside $J$ for some $I\subseteq J\subseteq[v]$ of sizes $v/2,2v/3$.
+The union bound is $3^v(2/3)^{3v}=(8/9)^v<1$.
+
+Write $B_i(b)$ for block $i$ of $b\in\bit^v$. A circuit of size at most
+$Cv$ requires exactly one input $z_{i,u}=1$ per block among $u\in\bit^7$.
+In the selected strings check each occurrence of index $j$ against
+the first bit in block $j$. Weights $1,Y_{i,u}$ on $0,1$ give
+$\sum_b\prod_i Y_{i,B_i(b)}$ by \eqref{eq:identity}.
+First bits distinguish all $2^v$ monomials. Each graph contributes
+at most one, so $2^v\le q^{k+1}$.
+
+Cut after $v/2$ variables. Within a record, any prefix can precede a fixed
+suffix. Every block occurs once, so the set of prefix block indices is fixed.
+Each half covers at least $2v/3$ bit indices. The two halves share at least
+$v/3$ bits, whose values must agree under every exchange. Hence
+\[
+ 2^v\le q^{q-k}2^{2v/3},\qquad \min\{k+1,q-k\}\log q\ge v/3 .
+\]
+Taking $v=\Theta(s)$ with $Cv\le s$ forces $q\to\infty$ and
+$q\ge s^{1/\alpha-o(1)}$.
+\end{proof}
+
+\subsection{Frequency of suitable degrees}
+\begin{proposition}[A criterion for nonnegative projections]\label{windows}
+Under either indexing of Corollary~\ref{cor:vnp}, the following are
+equivalent. Projections here use variables and nonnegative real constants.
+\begin{enumerate}
+\renewcommand{\labelenumi}{(\roman{enumi})}
+\setlength{\itemsep}{1pt}
+\item Condition \eqref{window} holds for some $A>1,\theta>0$ and all
+sufficiently large $t$.
+\item For every large $s$ some $q\le s^{O(1)}$ permits a separate
+projection of $\NW_{q,k(q)}$ onto each $W_{\mathcal C}$ with $|\mathcal C|\le s$.
+\item For every large $m$ some $q\le m^{O(1)}$ permits a projection
+of $\NW_{q,k(q)}$ onto $\HC_m$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+For (i)$\Rightarrow$(ii) use $t=s^D$ with $D\min\{\theta,1/2\}>1$.
+Then $B(q,k)>s/\varepsilon$ for large $s$, so apply
+Proposition~\ref{pointwise} and \eqref{eq:identity}. For (ii)$\Rightarrow$(iii)
+apply (ii) to the cycle verifier of Corollary~\ref{cor:vnp} and set
+$Y_{e,0}=1$, $Y_{e,1}=X_e$. This uses only variables and nonnegative constants.
+
+For (iii)$\Rightarrow$(i), let $\HC_m$ use $q\le m^a$, $a>1$ fixed.
+Degree gives $q\ge m$ and support gives $(k+1)\log q\ge\log((m-1)!)$.
+Cut after $j=\lfloor m/2\rfloor$ arcs as above. Fix a suffix in one
+record. Its $m-j$ arcs form $j$ directed paths including isolated
+vertices, being a proper subset of a tour. A prefix joins them in a
+cyclic order determining its arcs, giving at most $(j-1)!$ prefix
+monomials. Similarly a fixed prefix allows at most $(m-j-1)!$ suffix
+monomials. Since all exchanges work,
+\[
+ q^{q-k}\ge\frac{(m-1)!}{(j-1)!(m-j-1)!}=\frac{j(m-j)}m\binom mj .
+\]
+Hence $\min\{k+1,q-k\}\ge c\,m/\log m\ge q^{1/(2a)}$ for large $m$.
+Take $m=\lceil t\rceil$, $A=a+1$ in \eqref{window}.
+\end{proof}
+
+For instance, take $k=\D(q)$ at $q=p^{j!}$ and $k=q-1$ elsewhere.
+From $t=q+1$ the next useful size is $q^{j+1}$, violating
+\eqref{window} for every fixed $A$ as $j$ grows.
+The obstruction uses nonnegativity in the exchange.
+
+\Needspace{12\baselineskip}
+\subsection{A direct projection onto Hamiltonian cycles}\label{sec:directHC}
+Two readings let us weight each tour step directly, saving the $M^2$
+arc bits of Corollary~\ref{cor:vnp}.
+\begin{proposition}\label{prop:directHC}
+Fix a coefficient field. For $M\ge2$ let $Q_{\HC}(M)$ be the least prime power $q$ such that $\HC_M$
+is a projection of $\NW_{q,\D(q)}$. Then
+\[
+ (2-o(1))M^2\log M\ \le\ Q_{\HC}(M)\ \le\ O(M^2\log^5 M).
+\]
+In particular $Q_{\HC}(M)=M^{2+o(1)}$. The upper bound uses a
+power of four and only variables, zero and one.
+\end{proposition}
+\begin{proof}
+Counting monomials gives
+\[
+ (1-o(1))M\log M=\log((M-1)!)\le(\D(q)+1)\log q
+ \le\tfrac12\sqrt{q\log q}+\log q .
+\]
+For $q\le M^2\log^2 M$ use $\log q\le(2+o(1))\log M$.
+Larger $q$ already meet the bound.
+
+Take $q=P^2=4^m$, $d=\lceil\log M\rceil$, $w=2^d$.
+Lemma~\ref{transfer} lets each site compare a stored word in $\F_P$
+with an XOR of others by any relation. One binary shift will supply
+neighbors for both the tour and the sorting network.
+
+\paragraph{Weighting consecutive cities.}
+Store the tour $v_0,\ldots,v_{M-1}$ at distinct $d$-bit positions
+$i_0,\ldots,i_{M-1}$. Each city in $[M]$ uses $d+1$ bits.
+Set $v_0=1$, pad to $w$ positions with zeros and check that sorting
+gives $w-M$ zeros followed by $1,\ldots,M$.
+
+Arrange that $i_j$ is obtained from $i_{j+1}$ by dropping the high bit
+and appending a low bit. Take $M$ consecutive words in reverse order
+from a shift cycle on $d$-bit words. For any length $b\ge1$ such a cycle
+is an Euler tour on $(b-1)$-bit words with edges from prefix to suffix
+of each $b$-bit word. Both degrees are two and appending target bits
+gives connectivity.
+
+For $j<M-1$, read $v_{j+1}$ at $i_j$ and assign $X_{v_j,v_{j+1}}$,
+checking both cities in $[M]$. At $i_{M-1}$ assign $X_{v_{M-1},1}$
+without a read. Weight other allowed cells by one and forbidden cells by zero.
+For $M=3$ take positions $(11,01,00)$. Tour $(1,3,2)$ gives $(2,3,0,1)$ in
+address order, reads $3,2$ and contributes $X_{13}X_{32}X_{21}$.
+
+\paragraph{Sorting.}
+To sort two inputs $a,b$ use outputs $c,c'\in\{0,\ldots,M\}$ and
+respective helpers $z,0$. Add in $\F_P$ and order as integers.
+\begin{center}
+\begin{tabular}{@{}ccl@{}}
+\toprule
+Stored & Read & Test\\
+\midrule
+$c$ & $c'$ & first at most second\\
+$c'$ & $a+b+c$ & equal\\
+$z$ & $b+c$ & at least one zero\\
+$0$ & $z+a+c$ & both zero\\
+\bottomrule
+\end{tabular}
+\end{center}
+Read from the bottom. The last row forces $z=a+c$. The third gives
+$a+c=0$ or $b+c=0$, so $c$ is one input. The second gives $c'=a+b+c$,
+the other input. The first requires $c\le c'$. Even two zeros give a unique extension.
+Allow arbitrary $z$ since $(a,b)=(4,3)$ gives $z=7$ even for $M=5$.
+
+Run Batcher's bitonic sort~\cite{batcher} from the padded tour at time
+zero. In group $h=1,\ldots,d$ copy for $d-h$ steps, then compare positions
+differing in bit $j=h-1,\ldots,0$ successively. Each $2^h$-block merges
+oppositely sorted halves upward for bit $h$ zero and downward otherwise.
+Send $c$ where bit $j$ equals bit $h$. Bit $d$ is zero, so finish upward.
+
+Rotate each position $i$ to $R^ti$ at time $t$, where $R$ sends bit $j$
+to $j+1\bmod d$. At comparison time $t=hd-j$ the pair differs in the
+physical low bit. Either output position is therefore a shift of
+either input position. Copies use the same shift.
+
+\paragraph{Realizing the reads.}
+Give times $0,\ldots,d^2$ consecutive tags $\tau_t$ from a shift cycle
+on $r=\lceil\log(d^2+1)\rceil$ bits starting at zero.
+Choose $\alpha\in\F_P$ of degree $m$ and write $[i]=\sum_j i_j\alpha^j$
+from low bits up. Use role $\gamma=0$ for ordinary words and $1$ for
+helpers at the corresponding outputs. Take
+\[
+ x(t,i,\gamma)=\alpha^H+[R^t i]+\alpha^d[\tau_t]+\alpha^{d+r}\gamma,
+ \qquad H=d+r+1,\qquad m>H+3 .
+\]
+Among the four output and helper sites translate by $1,\alpha^{d+r}$ or their sum.
+For every other read from $x$ to $y$,
+\[
+ x=\alpha y+e,\qquad
+ e\in(1+\alpha)\alpha^H+
+ \operatorname{span}_{\F_2}\{1,\alpha^d,\alpha^{d+r}\}.
+\]
+Indeed $y$ has role zero. After shifting its position and tag, only
+their low bits and the role need correction below the marker, including
+spill bits. Tour tags are zero.
+
+Thus $y=\alpha^{-1}e-\xi x$ for $\xi=\alpha^{-1}$ with eight possible
+offsets. For the site set $X$ the four sets $\xi^j X$, $0\le j\le3$,
+have distinct high bits $H+3-j$ after multiplication by $\alpha^3$.
+The construction in \S\ref{affine} therefore needs at most $3+8+4=15$ maps and
+$O(wd^2)$ sites including copies. Hence $\ell=O(Md^2)$.
+
+It suffices that $\min\{k,\sqrt q,q-k\}\ge CMd^2$ for large absolute $C$.
+Then $m>H+3$ since $H+3\le d+2\log d+O(1)$, and $P\ge4\ell$.
+For $2\ell$ rows Lemma~\ref{padding} needs $k\ge\ell-1$, $q-k\ge\ell+1$.
+Transfer each weight at $(x,y)$ to $(x,P_{\mathcal A}(x)y)$ and weight
+forced zeros by one. The solutions are exactly one array and polynomial
+per tour starting at one, hence one copy of each cycle monomial.
+The first power of four above $AM^2d^5$ has $\D(q)\ge CMd^2$
+for large $A$ since $\log q=O(d)$.
+\end{proof}
+
+\section{Choosing the rows of a table}\label{sec:det}
+Write $q=p^h$ and $L=(s+2)\log(s+2)\log q$.
+The following regimes illustrate how the choice of rows depends on the
+field near the interpolation limit. In each row take $q$ sufficiently large
+relative to $s$.
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Field size $q$ & Degree cap $k$ & Row selection\\
+\midrule
+All prime powers & $\lfloor0.9q\rfloor$ & Deterministic (Theorem~\ref{high})\\
+$p^h$, $h\ge2$ & $q-\lceil q^{1/3}\rceil$ & Deterministic (Corollary~\ref{cor:lift})\\
+Primes & $q-\lceil q^{1/3}\rceil$ & Nonuniform (Proposition~\ref{pointwise})\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the second row $L\le c q^{2/15}$ suffices for a small absolute $c$.
+Deterministic selection over primes remains open at this gap.
+\begin{theorem}[Deterministic extension of the degree range]\label{high}
+For a sufficiently large absolute $C_1$, the conclusion of
+Theorem~\ref{main} holds over every given $K$ for $s\ge2$ and $0\le k<q$
+whenever
+\[
+               \min\{k,(q-k)/\sqrt q\}\ge C_1 L .
+\]
+\end{theorem}
+
+\begin{theorem}[A characteristic-dependent bound]\label{thm:fixed}
+Let $h\ge2$ and $d_h=p^{\lfloor(h-1)/2\rfloor}$.
+For a sufficiently large absolute $C_2$, the conclusion of
+Theorem~\ref{main} holds over every given $K$ for $s\ge2$ and $0\le k<q$
+whenever
+\[
+               \min\{k,d_h,(q-k)/(hp)\}\ge C_2 L .
+\]
+\end{theorem}
+Here $d_h=\sqrt q/p$ for even $h$ and $d_h=\sqrt{q/p}$ for odd $h$.
+At $q=p^3$, $q-k=p^2$ the two theorems permit $L$ of order $\sqrt p$
+and $p$, respectively.
+
+\begin{proof}[Proof of Theorem~\ref{thm:fixed}]
+For $k\le q/3$ apply Theorem~\ref{main} since $\sqrt q\ge d_h$.
+This avoids losing a factor $p$ in the degree bound.
+For $k>q/3$, Lemmas~\ref{universal} and~\ref{logic} give $N=O(s\log s)$.
+Now $k/p>p^{h-1}/3\ge d_h/3$, so Lemma~\ref{lin:graph} applies.
+Turn the program inputs into switches as in Theorem~\ref{main}.
+\end{proof}
+For one circuit take $L=(s+2)\log q$, using Theorem~\ref{single}
+or omitting Lemma~\ref{universal}. Both bounds of Proposition~\ref{pointwise}
+thus hold deterministically for fixed $p$ with constants depending on $p$,
+since $h\le\log q$ and $d_h\ge\sqrt q/p$.
+
+\subsection{Testing a discriminant on a difference set}
+
+\begin{lemma}\label{signs}
+Let $q$ be odd, $d\ge1$ an integer, $2d\le\sqrt q/100$ and
+$M=\lceil16d\sqrt q\rceil$. In deterministic time $\poly(q)$ one can
+choose $R\subseteq K$ with $M\le |R|<3M$ such that every nonzero
+$\Delta\in K[X]$ of degree at most $d$ takes both a nonzero square
+value and a nonsquare value on $R$, unless $\Delta=cU^2$ for some
+$c\in K^\times$ and $U\in K[X]$.
+\end{lemma}
+\begin{proof}
+Take $p^j\le M<p^{j+1}$ and $n=\lceil M/p^j\rceil\le p$.
+Since $M\le0.08q+1<q$, choose a $j$-dimensional $\F_p$-subspace $W$
+and $\omega\notin W$. Put $S=W+\{0,\omega,\ldots,(n-1)\omega\}$,
+$R=S-S$. Counting cosets gives
+$M\le t=|S|=np^j\le|R|\le(2n-1)p^j<3M$.
+
+Unless $\Delta=cU^2$, perfectness gives a root $\alpha$ of odd
+multiplicity over the algebraic closure. It keeps this multiplicity
+in $\Delta(X)\Delta(X+a)$ except for at most $d$ shifts with
+$\Delta(\alpha+a)=0$. Put $H=\chi\circ\Delta$ for the quadratic character
+extended by zero. Outside these shifts $C(a)=\sum_{x\in K}H(x)H(x+a)$
+has fewer than $q/2+4d\sqrt q$ positive terms by Lemma~\ref{scalar}.
+At most $2d$ vanish, so $C(a)\le8d\sqrt q+2d\le10d\sqrt q$.
+
+If a sign is missing on $R$, then for each $x\in S$ the terms
+$H(x-y)$, $y\in S$, all have one sign apart from at most $d$ zeros.
+Thus
+\[
+ t(t-d)^2\le\sum_{x\in K}\left(\sum_{y\in S}H(x-y)\right)^2
+ =\sum_{y,z\in S} C(y-z)\le dtq+10d\sqrt q\,t^2 ,
+\]
+counting at most $t$ pairs per exceptional shift with $C(a)\le q$.
+Since $t\ge16d\sqrt q$, division by $t^3$ gives
+$(15/16)^2\le 1/(256d)+10/16$, impossible.
+\end{proof}
+
+\begin{proof}[\hypertarget{proof.high}{Proof} of Theorem~\ref{high}]
+For $p=2,3$ take $C_1\ge3C_2$ in Theorem~\ref{thm:fixed}, using
+$d_h\ge\sqrt q/p$, $\sqrt q\ge C_1L$ and $hp\le\sqrt q$ for large $q$.
+
+For $p\ge5$ use the proof of Proposition~\ref{pointwise} with
+$|T|+D_*=O(L)$, replacing the sample by $R$ of Lemma~\ref{signs}
+for $d=2D_*$. Large $C_1$ ensures $D_*\le k$, $4D_*\le\sqrt q/100$
+and $|T|+|R|\le C_1L\sqrt q\le q-k$.
+Use \eqref{localpair} on $T\cup R$, comparisons on $T$ and
+Lemma~\ref{padding}. For any program each passing quotient gives
+$\Delta$ in \eqref{eq:discr} of degree at most $2D_*$ with only
+square values on $R$, possibly zero. Hence $\Delta=cU_0^2$.
+Since $\Delta(e)=1$, use $U_0/U_0(e)$ in Section~\ref{recover}.
+\end{proof}
+
+\subsection{Field sizes for decision, counting and projections}
+Suppose $k\ge q^\kappa$, $q-k\ge q^\gamma$,
+$\tau=\min\{\kappa,\gamma-1/2\}>0$.
+Then $q^\tau\ge C_1L$ suffices for Theorem~\ref{high}.
+Round $A((s+2)\log^2(s+2))^{1/\tau}$ up to a prime or power of a fixed
+prime for large $A$, giving $q\le(s+2)^{1/\tau+o(1)}$.
+For $\poly(q)$-time computable $k(q)$ try successive sizes with integer $C_1$.
+Round logarithms up and square the inequality involving $\sqrt q$.
+Under the stated power bounds a larger constant $A$ absorbs the rounding. Thus
+the prime-field conclusions of Corollary~\ref{cor:decision} hold for such computable caps
+if, for some fixed $0<\varepsilon<1/2$, we have
+$q^\varepsilon\le k(q)\le q-q^{1/2+\varepsilon}$ for all sufficiently large primes $q$.
+
+\begin{corollary}[Decision and counting near interpolation]\label{cor:fixed}
+Fix a prime $p$. For $q=p^h$ suppose $0\le k(q)<q$ is computable
+in $\poly(q)$ time and $\min\{k+1,q-k\}\ge q^\theta$ for some fixed
+$\theta>0$ and all sufficiently large $q$. On explicit tables,
+existence is NP-complete and counting is $\#\mathrm P$-complete under
+the respective reductions of Corollary~\ref{cor:decision}. This
+includes $q=2^h$ and $k=q-\lceil q^{1/3}\rceil$.
+\end{corollary}
+\begin{proof}
+Take the first power $q$ of $p$ above $(s+2)^d$ and a fixed large cutoff,
+with integer $d\ge4/\theta$. Then $q=\poly(s)$, $q^\theta\ge(s+2)^4$,
+$\sqrt q\ge(s+2)^2$ and $h\le\log q$. Compute $k(q)$, apply
+Theorem~\ref{thm:fixed} and use the verifier and membership arguments
+of Corollary~\ref{cor:decision}.
+\end{proof}
+
+For fixed $p$ the upper bound of Proposition~\ref{nonneg}
+is constructive given $K,s,k$.
+At the first power above $(s+2)^{1/\alpha+\eta}$ for fixed $\eta>0$,
+$\min\{k+1,q-k,\sqrt q\}=s^{1+\alpha\eta+o(1)}$ dominates $hpL$
+and $d_h\ge\sqrt q/p$.
+
+\subsection{Reading two inputs over a subfield}\label{subfield}
+Lemma~\ref{transfer} reads a few neighbors per site. With quadratically
+many auxiliary rows we can prescribe the entire matrix.
+
+\begin{lemma}[Two readings over a subfield]\label{sec:all}
+Let $F=\F_P\subset K=\F_{P^r}$, $r\ge2$, and $X\subset F$ have
+$n\ge1$ elements. Put $\ell=rn^2\le P$. For every $M\in F^{X\times X}$
+there are lists at $\ell+2n^2$ addresses such that each $a\in F^X$
+gives exactly one fitting polynomial of degree below $\ell$, with
+no other solutions. At the sites in $X$ the symbols have linear
+coordinates $(a_x,(Ma)_x)$ in a fixed two-dimensional $F$-subspace
+of $K$. When $r=2$, each auxiliary row imposes one nonzero homogeneous
+$F$-linear condition. Construction and both maps take time $\poly(|K|)$.
+\end{lemma}
+\begin{proof}
+Use \eqref{interp} with $\ell$-sets $A\subset F$ containing $X$ and
+$B$ made of $n^2$ full orbits of $\sigma z=z^P$. Require
+$Z(A)\subset F+\beta_0 F$ for $\beta_0\in K\setminus F$. This gives
+$Z=g+\beta_0 f$ with $f,g\in F[z]$ by interpolation.
+Impose $f=0$ on $A\setminus X$. At each $x\in X$ read
+$a_x=f(x)/P_A'(x)$ and $c_x=g(x)/P_B(x)$. These coordinates depend
+on $x$, but all the symbols lie in the same plane $F+\beta_0 F$.
+
+\emph{One matrix direction per orbit.}
+In \eqref{interp} a term $f(t)$ in $g(w)$ contributes
+the nonzero scalar $P_A(t)/P_B'(w)$ times
+\[
+           D(w,t)_{xy}=1/((x-w)(t-y)).
+\]
+Choose $n^2$ orbits for which the matrices $D(w,w^P)$ are independent over $K$.
+A nonzero $K$-linear form annihilating the preceding choices, applied to this
+matrix and multiplied by $P_X(w)P_X(w^P)$, gives a nonzero polynomial
+in $w$ of degree at most $(P+1)(n-1)$. Indeed the polynomials
+$P_X(z)/(z-x)$ form a basis by evaluation on $X$
+and the exponents
+$i+Pj$ for $0\le i,j<n\le P$ are distinct. At most
+$\sum_{i=1}^{\lfloor r/2\rfloor}P^i\le P^{r-1}$ elements lie in
+shorter orbits. Roots and used orbits exclude at most
+$(P+1)(n-1)+\ell-r<P(P-1)$ elements as $2n\le\ell\le P$.
+
+\emph{Two tests per orbit.}
+Put $t=\sigma w$, $\Delta=\beta_0-\sigma\beta_0$, $\tau=\Tr_{K/F}$.
+Choose $\tau(\gamma)=1$, possible since the trace polynomial is
+nonzero of degree below $|K|$. Use a common $u\in K^\times$ and
+one $\lambda_t\in F$ per orbit. Require
+\[
+ Z(t)\in Fu,\qquad
+ \tau((\gamma+\lambda_t\Delta)\,\sigma Z(w)/u)=0 .
+\]
+Since $\sigma Z(w)=Z(t)-\Delta f(t)$ and $\tau(\Delta)=0$, this fixes
+$Z(t)=u\tau((\gamma+\lambda_t\Delta)\Delta f(t)/u)$.
+Thus $g(t)$ is fixed and determines $g$ on the orbit by conjugation.
+Its interpolant over $B$ has coefficients in $F$ by uniqueness.
+
+\emph{Independence.}
+With $H=\Delta^2 f(t)$, the change per unit of $\lambda_t$ at
+$t_i=\sigma^i t$ is
+\[
+ \delta g(t_i)=u^{P^i}\tau(H/u)
+     =\sum_{j=0}^{r-1}u^{P^i-P^j}\sigma^j H .
+\]
+Put $v=1/u$ and multiply each column of matrix changes by $v^e$,
+where $e=P^{r-1}-1$. The exponents $e-P^i+P^j$ lie in $[0,2e]$.
+Only $(i,j)=(r-1,0)$ gives zero. Since $t_{r-1}=w$, this term contributes
+$\Delta^2 f(t)$ to the scaled change at $w$. Thus at $v=0$ the polynomial
+columns are nonzero multiples of the independent matrices $D(w,t)$.
+Their determinant is a nonzero polynomial of degree at most
+$2en^2\le P^r-P<|K|-1$. Find $v\in K^\times$ with nonzero determinant by enumeration.
+Set $u=1/v$ and remove the scaling. The unscaled changes have
+entries in $F$ since $g$ and $P_B$ have coefficients in $F$.
+Subtract the matrix at zero settings from $M$ and solve for the $\lambda_t$ over $F$.
+This uses linear algebra and enumeration in $K$.
+\end{proof}
+
+\paragraph{Application to circuits.}
+A table over $F=\F_P\subset K$ at cap $k_0<P$ lifts whenever $k\ge k_0$
+and $q-k\ge P-k_0$. Retain $F$ in Lemma~\ref{padding}. Every quotient
+takes values in $F$ on $F$, so its coefficients lie there by interpolation.
+
+Write $q=P^r$, $r\ge2$. Put one site per node, padding
+to $n=s$ nodes with constants for one circuit.
+Lemma~\ref{sec:all} gives arbitrary linear second readings with
+$rn^2+2n^2$ tests below degree $rn^2$. Including Lemma~\ref{padding},
+it suffices that
+\begin{equation}\label{matrix}
+        P\ge rn^2,\qquad k\ge rn^2-1,\qquad q-k\ge 2n^2+1.
+\end{equation}
+Here $P\ge rn^2\ge8$. Store the node bits in the first readings.
+For a binary gate read
+$a_y+\alpha a_z$ with $\alpha\in F\setminus\{0,1,-1\}$ to distinguish
+both bits. Read the argument for unary gates and zero for inputs and
+constants. Check truth tables and require output one. If the output is an input, give labels $0$ and $1$ at this site the
+pairs $(0,1)$ and $(1,0)$, respectively. The corresponding row of $M$
+is zero, so the second reading must vanish. This rules out $(0,1)$. Topological evaluation and the matrix bijection
+give exactly one polynomial per accepting input and no others.
+
+For all settings use Lemma~\ref{universal} with
+$n=O(s\log s)$ and program inputs as singleton switches.
+On squares take $r=2$, $P=\sqrt q$.
+
+\subsection{Packing over an odd subfield}\label{odd-layout}
+Let $q=p^{2a}$ for an odd prime $p$ and $a\in\{1,2\}$.
+A fixed circuit of size at most $s$ has a table with one symbol per
+input label if $\min\{\sqrt q,k,q-k\}\ge Cs$. With $Cs\log_2 s$
+instead, a universal table exists with singleton data and switch labels.
+The bijection and time bounds of Theorems~\ref{single} and~\ref{main} apply.
+
+\begin{proof}
+Hardwire the controls of Section~\ref{placement}. Use its four-position
+blocks, $w=2^d$ root blocks and $R=64$. In $F=\F_{p^a}$ encode the block
+word $v$ and level residue $t$ together. With first bit $u$ of weight $w/2$,
+the children are $2v-wu+j$ for $j=0,1$.
+
+\paragraph{One carry.}
+Set $b=\lceil d/a\rceil$, $H=2^b$, $T=w/H$.
+Write $v=v_0+Hv_1$ with $0\le v_0<H$, $0\le v_1<T$.
+Take $\theta=0$ for $a=1$ (then $T=1$), $\theta\in F\setminus\F_p$
+for $a=2$. Use $x=B+v_0+Ht+\theta v_1$ with $B=2RH$.
+Since $H^a\le2w$, increasing $C$ gives $p\ge2^{b+32}$, so these
+addresses are distinct. With $\kappa=\lfloor(2v_0+j)/H\rfloor$ and
+$t'=(t+1)\bmod R$, the child digits are $2v_0+j-H\kappa$ and
+$2v_1+\kappa-Tu$. Its address is $2x+e$ with $O(1)$ offsets
+\[
+ e=-B+H(t'-2t-\kappa)+j+\theta(\kappa-Tu).
+\]
+Reflect data blocks $x$ to private input sites $3B-1-x$.
+Constant coordinates lie in $[B,2B)$, blocks in the first half and
+inputs in the second. Multiples of this interval by $1,-2,4,-8$
+are disjoint modulo $p>32B$. Thus \S\ref{affine} with
+$\xi=-2$ reads both children.
+
+With $L_0=1+\lfloor d/R\rfloor$, weight the two $8L_0$-bit child strings
+and optional input by $1,2^{8L_0},2^{16L_0}$. No carry or reduction
+interferes since $16L_0+1\le b+32$. The block tests are unchanged,
+with $(0,0),(1,0)$ at free inputs. Even with copies, $O(s)$ sites and
+$O(1)$ maps give $\ell=O(s)$ and $\sqrt q\ge4\ell$.
+For $2\ell$ rows Lemma~\ref{padding} needs $k\ge\ell-1$, $q-k\ge\ell+1$.
+Applying this to $V_s(\sigma,x)$ of Lemma~\ref{universal} gives
+$\ell=O(s\log s)$. Fixing the program symbols to any $\sigma$ leaves
+exactly the polynomials for accepting pairs $(\sigma,x)$.
+\end{proof}
+
+For $a=1$ choose $p$ just above a large multiple of $s\sqrt{\log s}$
+or $s\log^{3/2}s$ respectively, within a factor two by Bertrand.
+At $k=\D(p^2)$ this attains the first and third orders of
+Theorem~\ref{opt}, with lower bounds valid over every field.
+
+\subsection{A bound for every nonprime field}\label{nonprime}
+If $p$ is too small for \eqref{matrix}, it bounds the cost of trace checks.
+\begin{corollary}[Deterministic tables over nonprime fields]\label{cor:lift}
+Let $q=p^h$ with $h\ge2$. For a sufficiently large absolute $C$,
+the conclusion of Theorem~\ref{main} holds if
+\[
+           \min\{k,q^{1/3}\}\ge CL,\qquad
+           q-k\ge CL\min\{L^2,q^{1/3}\}.
+\]
+Inside the last minimum one may replace $q^{1/3}$ by $q^{1/5}$ if
+$h\ne3$ or $L\le c_0q^{1/6}$ for a sufficiently small absolute $c_0$.
+For a single circuit the same conditions with $L=(s+2)\log_2 q$
+suffice for the conclusion of Theorem~\ref{single}.
+\end{corollary}
+\begin{proof}
+Take $n=O(L/\log q)$ as above. For $k\le q/3$ apply
+Theorem~\ref{main} or~\ref{single}. Otherwise $k\ge hn^2$ for large $C$.
+For $h=2,4$ apply Section~\ref{odd-layout}, since
+$\sqrt q,k,q-k\ge CL$ and the size condition excludes $p=2$ here.
+
+For $h=3$ or $h\ge5$ we have $d_h\ge q^{1/3}$.
+Put $Q_*=q^{1/3}$ for $h=3$ and $Q_*=q^{1/5}$ otherwise.
+If $p\ge hn^2$, use \eqref{matrix} with $P=p$, $r=h$, since
+$n^2\le p/h\le Q_*$ and $n^2=O(L^2)$.
+Otherwise $hp<h^2n^2=O(L^2)$ and $hp\le6Q_*$ since
+$h\,2^{1-h/5}\le6$ for $h\ge5$. Apply Theorem~\ref{thm:fixed}.
+For $h=3$, $L\le c_0q^{1/6}$ gives $p\ge3n^2$ and $q^{1/5}\ge L$,
+so \eqref{matrix} works even with the smaller gap.
+\end{proof}
+
+For $s=\lfloor q^{3/10}\rfloor$, $q-k=\lceil q^{2/3}\rceil$,
+$Lq^{1/3}=o(q^{2/3})$ although $L^3$ exceeds the gap.
+The trace test suffices for cubes. On squares and fourth powers $n^2$
+can exceed $\sqrt q$, motivating the linear layout.
+
+For the second row of the table in Appendix~\ref{sec:det}, take $L\le c q^{2/15}$.
+Since $2/15<1/6$, the refinement in Corollary~\ref{cor:lift} applies even for $h=3$.
+Thus $CLq^{1/5}\le q^{1/3}\le q-k$ for small enough $c$.
+\subsection{Limits on lists and placement}\label{sec:limits}
+\paragraph{Lists inside $K$.}
+For $p\ge5$ compute the unscaled lists of Section~\ref{recover} using
+the Dickson polynomial $D_3(t,1)=t^3-3t$
+\cite[\S4]{chou}.
+With $n(z)=\#\{t\in K:D_3(t,1)=z\}$,
+\[
+ \eqset=\{z:n(z)\ge2\},\qquad \neset=\{z:n(z)=0\}.
+\]
+Indeed for $z=\J(g)\in K$, $z\ne\pm2$, Frobenius fixes or exchanges
+the distinct roots $g,g^{-1}$ of $Y^2-zY+1$. Thus $g$ lies in exactly
+one of the groups of orders $q\pm1$ in $\F_{q^2}^\times$.
+In that group $v^3=g$ gives $t=\J(v)$ counted by $n(z)$ since
+$D_3(\J(v),1)=\J(v^3)$. Conversely exactly one inverse lift of each
+$t$ cubes to $g$, and Frobenius acts on it as on $g$.
+For $g\notin\Gamma$, $n(z)=1$ by bijective cubing. In $\Gamma$ it is
+three for cubes and zero otherwise. At $z=\pm2$, $g=\pm1$ is a cube
+and $t^3-3t\mp2=(t\mp2)(t\pm1)^2$ gives two roots.
+Pairing inverses in $\Gamma$ of order $m_0$ gives $|\eqset|=m_0/6+1$ and
+$|\neset|=m_0/3$.
+
+\paragraph{Even the exact comparison values can agree.}
+Take $q=31$, $c=2$ as in \S\ref{arrays}. Use $H_A=H$ from \S\ref{recover} and $\gamma=e=3$.
+Consecutive edges of $T=(3,15,10)$ share first a left and then a right endpoint.
+Put $H_D=-(X^3-12X+8)$, $W=H_AH_D$. The columns of $H_A,H_D$ are
+$(0,0,1),(0,2,2)$. With pins $(0,1)$, two of the four all-unequal
+colorings have differences $(1,1,\pm1)$ and last left color $0$ or $2$.
+Moving one copy of $H_A$ changes its digit $\delta(10)-\delta(15)$ from
+$0$ to $1$, the pair $(3W,W/3)$ to $(3H_AW,H_D/3)$ and the sum on $T$
+from $(24,1,28)$ to $(24,23,24)$. At $15$ the normalized pair changes
+from $\{3,21\}$ to $\{12,13\}$ despite the same difference.
+
+To the second sum add $P_T(X)(4-2X^5-7X^6)$, obtaining $\widetilde Z$.
+Both have degree at most nine, below $q/3$ but outside Lemma~\ref{scalar}. Here $\D(31)=1$.
+They agree on $T$ and direct substitution gives
+$(\widetilde Z/W)(\F_{31})=\good\setminus\{1\}$.
+Yet at $5$ we have $W=1$ and $\widetilde Z+2W$ has a simple zero
+with derivative $-1$. Thus the discriminant also has a simple zero.
+
+\paragraph{Other row widths.}
+Two independent uniform draws from $A>0$ fitting polynomials agree at $x$
+with probability at least $1/|S_x|$ by Cauchy--Schwarz, and distinct
+draws agree at most $k$ times. Thus $\sum_x 1/|S_x|\le k+(q-k)/A$.
+For OR on $n$ bits with $A=2^n-1$, $k=\D(q)$ and $q=\poly(n)$, at most
+$H(k+o(1))$ rows have width at most $H$, hence $o(q)$ for
+$H=o(\sqrt{q\log q})$.
+
+\paragraph{Universal tables near interpolation.}
+For $s\ge3$ program equality of two $j$-bit words, $j=\lfloor(s+1)/4\rfloor$,
+using $2j$ inputs, $j$ comparisons and $j-1$ ANDs.
+Read the first word first. By Appendix~\ref{discussion} equal states
+then allow suffix exchange, forcing equal words across solutions.
+Hence $2^j$ equal pairs with unused bits zero require $q^{q-k-1}\ge2^j$.
+
+Without switch coverage in Theorem~\ref{sharp}, even $k=q-2$ suffices.
+Assign the $s$ data and $b$ program bits of Lemma~\ref{universal}
+distinct binary basis vectors of $\F_{2^{s+b}}$, using zero or the vector
+at each row. List sums for accepting pairs in one extra row and fix
+all others to zero. The sum rule of Appendix~\ref{discussion} forces
+that symbol, which identifies the pair, giving the required bijection
+for every setting. Here $q=2^{\Theta(s\log s)}$ by $b\ge\log M$
+in \eqref{eq:cost}.
+
+\paragraph{Placement by minors.}
+For $q\le N^A$ with fixed $A$ and all $c$ there are only polynomially
+many orbit graphs up to isomorphism. Per graph, a connected $m$-edge
+subgraph with edges marked to keep or contract has $q\,2^{O(m)}$
+possible descriptions. Traverse each edge twice from a chosen start
+with at most three address choices per step, even for parallel edges.
+
+Yet a fixed even $n$-cycle plus one of $(n-1)!!$ perfect matchings
+gives $2^{\Omega(n\log n)}$ nonisomorphic cubic multigraphs.
+Each graph has at most $n3^n$ ordered Hamiltonian cycles, each fixing
+the matching. Even Lemma~\ref{logic} produces graphs of size $N=\Theta(n)$
+with these minors. Use one input per vertex, NAND per edge and an AND
+tree. Keep the path $x,d,b,y$ of each NAND, with private internal vertices.
+Thus some such graphs need $\Omega(N\log N)$ addresses by this placement.
+
+\subsection{One extra degree in the linear encoding}\label{sec:jump}
+This explains the count in \S\ref{app:estimate}. In Lemma~\ref{additive},
+write $Z_v$ for the encoding \eqref{addstore} of $v\in V^u$ before
+restricting the readings. Recall that $M$ has degree $b$ and $C=M$ on $T$.
+
+With the same lists at cap $k+1$, the forced zeros leave $\deg Z\le D_*+1$.
+To cancel any extra coefficient subtract
+$A_a=a^p M^{p-1}-a C^{p-1}$, whose coefficient at degree $D_*+1$ is $-a$.
+It passes every trace check by taking $G=aM$ and shifts the readings
+by $\ell(a)\mathbf1\in V^u$. After subtraction the retained checks force
+all trace tests at the lower cap. The readings may have changed, so apply
+Lemma~\ref{additive} to the difference without restricting them. For each allowed $v$ the quotients are exactly
+\[
+ Z_{v-\ell(a)\mathbf1}+A_a,\qquad a\in K.
+\]
+The extra
+coefficient distinguishes all $q$ choices, also after restoring forced
+zeros. For $a\in\F_p$ the shift and $A_a|_T$ both vanish, so at least
+$p$ choices agree on every symbol of $T$.
+
+\Needspace{20\baselineskip}
+\section{A grid of lines over a subfield}\label{grids}
+In fixed characteristic this grid and Lemma~\ref{padding} prove
+Corollaries~\ref{cor:decision} and~\ref{cor:vnp} independently of routing,
+traces or two readings. The extensions may miss \eqref{window}.
+
+\begin{theorem}[A grid of lines]\label{both}
+Let $s\ge2$ and let $\mathcal C$ be a Boolean circuit with at most
+$s$ inputs and gates in total, each gate of fan-in at most two.
+Let $P$ be a prime power, $r\ge2$ an integer, $q=P^{2r}$ and $K=\F_q$.
+If
+\[
+         P>8(s-1),\qquad k\ge P(s-1),\qquad q-k\ge2sP-s^2+1,
+\]
+there is a table whose fitting polynomials of degree at most $k$
+correspond bijectively to the accepting inputs of $\mathcal C$.
+Each input bit has its own address with two allowed symbols, one per bit
+value. Construction and both directions take deterministic time
+polynomial in $q$, given a polynomial basis for $K$ over its prime field.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{both}]
+Pad to $s$ nodes with constants. Grid row $i$ holds node bit $b_i$.
+Column $j$ holds a legal triple $t_j$ of arguments and result, with
+unused arguments zero, either result for inputs and truth tables for
+gates. At $(i,j)$ compare $b_i$ with every entry referring to $i$,
+including the result for $i=j$. Dots mark comparisons for NAND on $(1,0)$.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \x in {2.4,6.1,9.8}{
+ \draw[gold,thick] (\x,-.32)--(\x,1.73);
+}
+\foreach \x/\j/\t in {2.4/1/{0,0,1},6.1/2/{0,0,0},9.8/3/{1,0,1}}{
+ \node[text=gold] at (\x,2.05) {$t_{\j}=(\t)$};
+}
+\foreach \y/\i/\b in {1.36/1/1,.68/2/0,0/3/1}{
+ \draw[teal,thick] (.6,\y)--(11.6,\y);
+ \node[anchor=east,text=teal] at (.5,\y) {$b_{\i}=\b$};
+}
+\foreach \x/\y in {2.4/1.36,6.1/.68,9.8/1.36,9.8/.68,9.8/0}{
+ \fill[white] (\x,\y) circle[radius=3.9pt];
+ \fill[ink] (\x,\y) circle[radius=2.8pt];
+}
+\end{tikzpicture}
+\end{center}
+Require output $b_o=1$ at one $(o,j)$ with $j\ne o$, leaving both
+symbols available on each input diagonal. Topological evaluation gives
+exactly one grid per accepting input.
+
+\subsection{Lines in a quadratic extension}\label{grid}
+Take $F=\F_P\subset L=\F_{P^2}\subset K$, $\omega\in L\setminus F$,
+$\gamma\in K\setminus L$. Identify $x=A+\omega B\in L$ with $(A,B)\in F^2$.
+Choose $s$ distinct $A_i$ and $s$ distinct $B_j$ for rows and columns.
+
+At cap $D=P(s-1)$ require $Z(x)\in F+\gamma F$ on $L$.
+In an $L$-basis starting with $1,\gamma$ this gives $Z=U+\gamma V$,
+since further components vanish at $P^2>D$ points.
+Both $U,V\in L[X]$ take values in $F$ there. Restrict $U$ on $A=A_i$
+to bits and $V$ on $B=B_j$ to legal records, encoding the eight triples
+distinctly in $F$. Each binary gate permits four records, one per argument
+pair, other nodes at most two. At intersections check the grid conditions.
+Each input bit fixes its entire diagonal symbol.
+
+\paragraph{Constancy.}
+Write either component $W(X)=H(X,X^P)$ with individual degrees below $P$.
+Distinct powers $i+Pj<P^2$ make $H$ unique even from values on $L$.
+For $x\in L$, $W(x)=W(x)^P=\bar H(x^P,x)$ where the bar takes coefficient
+$P$th powers. Thus $H(X,Y)=\bar H(Y,X)$. The cap gives $\deg_Y H\le s-1$
+and symmetry gives $\deg_X H\le s-1$.
+On $x=a+bt$, $t\in F$, both $x,x^P$ are affine in $t$, giving degree
+at most $2(s-1)$. With at most four values, one occurs at least
+$P/4>2(s-1)$ times, forcing constancy. Hence we recover a valid grid.
+
+\paragraph{Reconstruction.}
+Interpolate $u,v\in F[X]$ below degree $s$ through the bits at $A_i$
+and record codes at $B_j$. Put
+\[
+ U(X)=u\left(\frac{\omega^P X-\omega X^P}{\omega^P-\omega}\right),
+ \qquad
+ V(X)=v\left(\frac{X^P-X}{\omega^P-\omega}\right).
+\]
+The arguments recover $A,B$ on $L$. Each component has degree at most
+$D$ and is determined by $sP>D$ points on its lines.
+
+\paragraph{Retained rows.}
+Keep the $2sP-s^2$ points on the lines, already forcing further
+components to vanish. For each $x\in L$ the same linear functional on $2(D+1)$ scalars
+tests $W(x)\in F$ for $W=U,V$ by taking the $\omega$-coordinate.
+Any $D+1$ tests are independent by prescribing those coordinates and
+interpolating over $L$. Extend $D+1$ tests on the lines to a basis of
+all tests on $L$, adding at most $D+1$ rows shared by both components.
+Thus $2sP-s^2+D+1\le q-k+D$ rows suffice for Lemma~\ref{padding}.
+Undo padding and read input diagonals to invert. Enumeration, interpolation
+and linear algebra cost $\poly(q)$.
+\end{proof}
+
+Weight input diagonal symbols by $Y_{i,b}$ for bit $b$, other allowed
+cells by one and forbidden cells by zero. This gives \eqref{eq:identity}
+over any commutative semiring with one cell per variable.
+
+\paragraph{Fixed characteristic.}
+For fixed prime $p$ take $r=2$, $P$ a power of $p$ of order
+$s\sqrt{\log(s+2)}$ with large constant. Then $P>4(s-1)\sqrt{\log P}$
+gives $4D^2\log q<q$. Thus $q=O_p(s^4\log^2(s+2))$ suffices for
+$\D(q)\le k\le q/3$.
+
+For fixed $0<\theta<1$ take $r=\lceil1/\theta\rceil$ and the least
+power $P$ of $p$ above $8(s-1)$. Then $q^\theta\ge P^2>\max\{D,2sP\}$,
+so $\min\{k+1,q-k\}\ge q^\theta$ suffices. Both choices allow a fixed
+lower cutoff on $q$ and $q-k\ge P^2$, so retain all of $L$.
+Use the verifier of Corollary~\ref{cor:decision} or the first-return
+test of Corollary~\ref{cor:vnp}, taking source index $t=q$.
+
+\paragraph{Other squares.}
+With $n=s$ and extension degree two, \eqref{matrix} gives a bijection
+with singleton labels and the same time bound on any square with
+$\sqrt q\ge2s^2$, $k\ge2s^2-1$, $q-k\ge2s^2+1$.
+These follow from Theorem~\ref{both}'s bounds since $P>8(s-1)$, $s\ge2$,
+or from $q=P^{2r}$, $r\ge3$, $P\ge3(s+1)^2$, $k\ge2s^2+2s-2$ and
+$q-k\ge3s^2+3s-2$.
+
+\clearpage
+\phantomsection\addcontentsline{toc}{part}{References}
+\fancyhead[R]{\footnotesize\itshape References}
+\begingroup
+\small\raggedright\setlength{\parskip}{0pt}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\bibitem{andreev} A. E. Andreev.
+A method for obtaining lower bounds on the complexity of individual
+monotone functions. \emph{Dokl. Akad. Nauk SSSR} \textbf{282}
+(1985), 1033--1037.
+\href{https://www.mathnet.ru/eng/dan9107}{Math-Net.Ru, dan9107}.
+\bibitem{ab} N. Alon and R. B. Boppana.
+The monotone circuit complexity of Boolean functions.
+\emph{Combinatorica} \textbf{7} (1987), 1--22.
+\href{https://doi.org/10.1007/BF02579196}{DOI}.
+\bibitem{potukuchi} A. Potukuchi.
+On the $\mathrm{AC}^0[\oplus]$ complexity of Andreev's problem.
+In \emph{FSTTCS 2019}, LIPIcs \textbf{150}, 25:1--25:14.
+\href{https://doi.org/10.4230/LIPIcs.FSTTCS.2019.25}{DOI}.
+\bibitem{johnson} D. S. Johnson.
+The NP-completeness column: an ongoing guide (column 17).
+\emph{J. Algorithms} \textbf{7} (1986), 289--305, \S2, \emph{Andreev's Problem}.
+\href{https://doi.org/10.1016/0196-6774(86)90011-8}{DOI}.
+\bibitem{johnson05} D. S. Johnson.
+The NP-completeness column (column 24).
+\emph{ACM Trans. Algorithms} \textbf{1} (2005), 160--176.
+\href{https://doi.org/10.1145/1077464.1077476}{DOI}.
+\bibitem{jukna} S. P. Jukna.
+Lower bounds on communication complexity.
+\emph{Mathematical Logics and Its Applications} \textbf{5} (1987),
+22--31. \href{https://web.vu.lt/mif/s.jukna/ftp/mla.pdf}{Author's reprint}.
+\bibitem{grs} O. Goldreich, R. Rubinfeld, and M. Sudan.
+Learning polynomials with queries: the highly noisy case.
+\emph{SIAM J. Discrete Math.} \textbf{13} (2000), 535--570.
+\href{https://doi.org/10.1137/S0895480198344540}{DOI}.
+\bibitem{gv} V. Guruswami and A. Vardy. Maximum-likelihood decoding of Reed--Solomon codes is NP-hard.
+\emph{IEEE Trans. Inform. Theory} \textbf{51} (2005), 2249--2256.
+\href{https://doi.org/10.1109/TIT.2005.850102}{DOI}.
+\bibitem{ggg} V. Gandikota, B. Ghazi, and E. Grigorescu. NP-hardness of Reed--Solomon decoding and the Prouhet--Tarry--Escott problem.
+\emph{FOCS} (2016), 760--769. \href{https://doi.org/10.1109/FOCS.2016.86}{DOI}.
+\bibitem{wz} D. Wan and J. Zhang. NP-hardness of bounded distance decoding for Reed--Solomon codes (2026).
+\href{https://arxiv.org/abs/2609.29120}{arXiv:2609.29120}.
+\bibitem{kss} N. Kayal, C. Saha, and R. Saptharishi.
+A super-polynomial lower bound for regular arithmetic formulas.
+\emph{STOC} (2014), 146--153.
+\href{https://doi.org/10.1145/2591796.2591847}{DOI}.
+\bibitem{bds} O. Baraskar, A. Dewan, and C. Saha. Testing equivalence to design polynomials.
+\emph{STACS 2024}, LIPIcs \textbf{289}, 9:1--9:22.
+\href{https://doi.org/10.4230/LIPIcs.STACS.2024.9}{DOI}.
+\bibitem{gupta} N. Gupta and C. Saha. On the symmetries of and equivalence test for design polynomials. \emph{MFCS 2019}, LIPIcs \textbf{138}, 53:1--53:16.
+\href{https://doi.org/10.4230/LIPIcs.MFCS.2019.53}{DOI}.
+\bibitem{wact} WACT. \emph{Some Accessible Open Problems} (2016).
+\href{https://www.cs.tau.ac.il/~shpilka/wact2016/concreteOpenProblems/openprobs.pdf}{Problem list}.
+\bibitem{dewan} A. Dewan. Testing equivalence to the Hamiltonian cycle polynomial.
+\emph{MFCS 2026}, LIPIcs \textbf{386}, 90:1--90:17.
+\href{https://doi.org/10.4230/LIPIcs.MFCS.2026.90}{DOI}.
+\bibitem{valiant} L. G. Valiant. Completeness classes in algebra.
+\emph{STOC} (1979), 249--261.
+\href{https://doi.org/10.1145/800135.804419}{DOI}.
+\bibitem{batcher} K. E. Batcher. Sorting networks and their applications.
+\emph{AFIPS Spring Joint Computer Conference} \textbf{32} (1968), 307--314.
+\href{https://doi.org/10.1145/1468075.1468121}{DOI}.
+\bibitem{guptaLong} N. Gupta and C. Saha. On the symmetries of and equivalence test for design polynomials. \emph{ECCC} TR18-164, revision 1 (2019).
+\href{https://eccc.weizmann.ac.il/report/2018/164/revision/1/download/\#page=19}{Observation B.2, p.~19}.
+\bibitem{bs} A. Bogdanov and M. Safra.
+Hardness amplification for errorless heuristics.
+\emph{ECCC} TR07-102 (2007).
+\href{https://eccc.weizmann.ac.il/report/2007/102/}{Report}.
+\bibitem{uc} L. G. Valiant. Universal circuits (preliminary report).
+\emph{STOC} (1976), 196--203.
+\href{https://doi.org/10.1145/800113.803649}{DOI}.
+\bibitem{routing} S. Burckel, E. Gioan, and E. Thom\'e.
+Computation with no memory, and rearrangeable multicast networks.
+\emph{Discrete Math. Theor. Comput. Sci.} \textbf{16}(1) (2014), 121--142.
+\href{https://doi.org/10.46298/dmtcs.638}{DOI}.
+\bibitem{smolensky} R. Smolensky.
+Algebraic methods in the theory of lower bounds for Boolean circuit complexity.
+\emph{STOC} (1987), 77--82.
+\href{https://doi.org/10.1145/28395.28404}{DOI}.
+\bibitem{wolf} J. K. Wolf. Efficient maximum likelihood decoding of linear block codes using a trellis.
+\emph{IEEE Trans. Inform. Theory} \textbf{24} (1978), 76--80.
+\href{https://doi.org/10.1109/TIT.1978.1055821}{DOI}.
+\bibitem{kpr} B. Komarath, A. Pandey, and C. S. Rahul.
+Graph homomorphism polynomials: algorithms and complexity (2020).
+\href{https://arxiv.org/abs/2011.04778}{arXiv:2011.04778}.
+\bibitem{stepanov} S. A. Stepanov.
+On the number of points of a hyperelliptic curve over a finite prime field.
+\emph{Math. USSR-Izv.} \textbf{3} (1969), 1103--1114.
+\href{https://www.mathnet.ru/eng/im2197}{Math-Net.Ru, im2197}.
+\bibitem{koppartyNotes} S. Kopparty.
+\emph{The Weil bounds}. Topics in Finite Fields, Rutgers University,
+Fall 2013, revised February 2017.
+\href{https://www.math.toronto.edu/swastik/courses/rutgers/finitefields-F13/weil.pdf}{Lecture notes}.
+\bibitem{chou} W.-S. Chou, J. Gomez-Calderon, G. L. Mullen, D. Panario, and D. Thomson.
+Subfield value sets of polynomials over finite fields.
+\emph{Funct. Approx. Comment. Math.} \textbf{48} (2013), 147--165.
+\href{https://doi.org/10.7169/facm/2013.48.1.12}{DOI}.
+\bibitem{switches} M. Y. Alhassan, D. G\"unther, \'A. Kiss, and T. Schneider.
+Efficient and scalable universal circuits. \emph{J. Cryptol.} \textbf{33} (2020), 1216--1271.
+\href{https://doi.org/10.1007/s00145-020-09346-z}{DOI}.
+\end{thebibliography}
+\endgroup
+\end{document}
