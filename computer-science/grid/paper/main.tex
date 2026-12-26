@@ -3,7 +3,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
-\usepackage[left=25mm,right=25mm,top=23mm,bottom=22mm]{geometry}
+\usepackage[hmargin=25.85mm,vmargin=26mm,includefoot,footskip=19pt]{geometry}
 \usepackage{tikz,needspace}
 \definecolor{ink}{HTML}{143449}
 \definecolor{teal}{HTML}{006553}
@@ -60,7 +60,7 @@ For an arbitrary window \(X\) with at least two cells, let \(b(X)\) be the minim
 
 Among searches with at least two allowed template positions on \(X\), the probability of invariance exceeds that of admitting a dictionary by at most \(1/2\). Equality holds precisely when every nonzero translate of the window meets it in at most one cell (Appendix~\ref{app:gap}).
 
-When the function is given by a disjunctive normal form (DNF), its extreme layers can be read from the terms. On an explicitly listed rectangular grid, recognizing a search is NL-complete when each term has at most two literals and coNP-complete when each term has at most two positive and at most two negative literals. The same classification holds for testing translation invariance (Theorem~\ref{thm:recognition}).
+When the function is given by a disjunctive normal form (DNF), its extreme layers can be read from the terms. On an explicitly listed rectangular grid, both recognizing a search and testing translation invariance are NL-complete for at most two literals per term and coNP-complete for at most three. Theorem~\ref{thm:recognition} also classifies both problems under separate bounds on positive and negative literals.
 
 Section~\ref{sec:rules} returns to the search for \(01\) to illustrate two optimization problems. Given a truth table and a bound on the number of figures, we minimize the number of dictionary errors by sorting translation classes. If we require exact agreement and minimize the number of template searches instead, the problem is NP-hard even on a row.
 
@@ -103,10 +103,10 @@ Section~\ref{sec:rules} returns to the search for \(01\) to illustrate two optim
 \draw[ink!60,->] (68,40)--(101,40);
 \draw[ink!60,->] (220,40)--(253,40);
 \end{tikzpicture}
-\caption{The template on the left matches the image at four of the six possible positions. Each dot in the grid on the right marks a match. The detector reports whether there is at least one match.}\label{figure:1}
+\caption{All six positions are allowed. The four dots on the right mark matches. The two gold outlines identify the same match. The detector reports whether there is at least one match.}\label{figure:1}
 \end{figure}
 
-\paragraph{Related work.} The hit-or-miss transform in mathematical morphology \cite{Serra,BloombergMaragos} returns a set of positions. In Heijmans \cite[Eq. (2.1)]{Heijmans} a position belongs to the output if the foreground and background requirements both fit. Translation-invariant set operators admit representations by unions of these transforms \cite[Proposition 2.1]{Heijmans}. Banon and Barrera \cite{BanonBarrera} study minimal representations. Our detector tests whether that set of matches meets an arbitrary set of allowed positions in a finite window (Figure~\ref{figure:1}). A local image operator \cite{Hirata} would retain one~bit~per~position.
+\paragraph{Related work.} The hit-or-miss transform in mathematical morphology \cite{Serra,BloombergMaragos} returns a set of positions. In Heijmans \cite[Eq. (2.1)]{Heijmans} a position belongs to the output if the translated foreground lies in the black set and the translated background in its complement. Translation-invariant set operators admit representations by unions of these transforms \cite[Proposition 2.1]{Heijmans}. Banon and Barrera \cite{BanonBarrera} study minimal representations. Our detector tests whether that set of matches meets an arbitrary set of allowed positions in a finite window (Figure~\ref{figure:1}). A local image operator \cite{Hirata} would retain one~bit~per~position.
 
 \Needspace{4\baselineskip}
 On a row, a fully specified interval searched at every position gives a substring classifier \cite{Golovnev}. Golovnev et al.\ count these classifiers and their square-patch analogues \cite[full paper, Lemma~6.2 and Definition~6.12]{Golovnev}. A position-restricted spaced seed \cite[Section~3.2.1]{seed} is the case in which a row template prescribes only black. In wildcard matching \cite{FischerPaterson,Clifford} the pattern is given. Angluin's inference model \cite{Angluin} allows repeated variables standing for equal nonempty strings. In our problem, each free cell is independent.
@@ -138,7 +138,9 @@ K_v(E)=\mathbf 1\{A+v\subseteq E,\ (B+v)\cap E=\varnothing\},
  \qquad F_{P,T}(E)=\bigvee_{v\in T}K_v(E).
 \end{equation} If \(x_i\) is the colour of cell \(i\), then \(K_v\) is a conjunction of literals \(x_i\) and \(\neg x_i\). The DNF in \eqref{eq:search} consists of translates of one conjunction. These functions form the class \(\mathcal S_X\) of single-template searches on \(X\) with specified shifts, abbreviated \(\mathcal S\). Search is full for \(T=\mathcal T_X(D)\) and partial for \(T\subsetneq \mathcal T_X(D)\). Write \(W=|T|\) for the number of allowed shifts.
 
-A \emph{rectangular patch} specifies every cell of its bounding box. A \emph{whole figure} specifies the entire black support up to translation, so all cells outside the translated figure must be white. For instance, on four cells consider two black cells separated by one intervening cell. The whole figure admits no further black cells. The patch \(101\) allows black cells outside the interval. The template \(1{*}1\) also allows a black cell inside it.
+A \emph{rectangular patch} specifies every cell of its bounding box. A \emph{whole figure} specifies the entire black support up to translation, so all cells outside the translated figure must be white.
+
+On four cells consider two black cells separated by one intervening cell (Table~\ref{table:1}). The whole figure admits no further black cells. The patch \(101\) allows black cells outside the interval. The template \(1{*}1\) also allows a black cell inside it.
 
 \begin{table}[htbp]
 \centering\small\renewcommand{\arraystretch}{1.13}
@@ -338,7 +340,7 @@ Suppose \(A=\varnothing\). A black support is rejected precisely when it meets e
 \[
   (X\setminus(B+v))\cap(X-z).
 \]
-Since acceptance is preserved by taking subsets, it suffices to check that the translate of this support is accepted. Equivalently, for each \(v,z\) there must exist \(w\in T\) with
+Since acceptance is preserved by taking subsets, it suffices to check that the translate of this support is accepted. After the shift, the newly exposed cells in \(X\setminus(X+z)\) are white. For this largest support the remaining white cells come from \(B+v+z\). Thus the search is invariant exactly when for each \(v,z\) there is a \(w\in T\) with
 \begin{equation}\label{eq:white}
  B+w\subseteq \bigl(X\setminus(X+z)\bigr)\cup(B+v+z).
 \end{equation}
@@ -384,7 +386,7 @@ For \(v_i<p\) the positive step now forces \(v+e_i\in T\). Reflecting this axis 
 For any \(T\) of the stated form, take the displayed product mask \(B_*\). A positive unit step on an axis outside \(J\) advances \(v_i\) by one, returning to \(1\) after \(p_i\) and keeping all other coordinates fixed. In the latter case only the first face needs to be supplied by \(X\setminus(X+e_i)\). On an axis in \(J\) choose any placement on the first face. Negative steps work from the other end. This verifies \eqref{eq:white}. Both \(B_*\) and the original mask \(B\) thus give invariant searches with the same \(T\). Lemma~\ref{lem:white} forces \(B=B_*\).
 \end{proof}
 
-On a row of six cells, for example, \(p=2\) gives the two placements \(\{1,3,5\}\) and \(\{2,4,6\}\). A black support is accepted if it lies entirely in one parity class. For \(p=6\) the mask is a single white cell, and any allowed set of positions containing both endpoints works.
+On a row of six cells, for example, \(p=2\) gives the two placements \(\{1,3,5\}\) and \(\{2,4,6\}\). If the second placement matches and the black support can move one step right, cells \(3\) and \(5\) inherit white from \(2\) and \(4\), and cell \(1\) is newly exposed, giving a match at the first placement. A support is accepted exactly when it lies in one parity class. For \(p=6\) the mask is a single white cell, and any allowed set of positions containing both endpoints works.
 
 \section{Searches accepting a movable figure}\label{sec:movable}
 
@@ -448,7 +450,7 @@ $3\times3$ & $29.27\%$ & $2.287\%$ & $11.60\%$ \\
 $4\times4$ & $45.46\%$ & $1.667\%$ & $28.28\%$ \\
 $8\times8$ & $85.56\%$ & $0.1733\%$ & $82.13\%$ \\
 $16\times16$ & $99.39\%$ & $0.0007595\%$ & $99.24\%$ \\
-Limit & $1$ & $0$ & $1$ \\
+Limit (fraction) & $1$ & $0$ & $1$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -754,7 +756,7 @@ The algorithm reads layers from the two ends until it finds both extreme familie
 
 \subsection{Disjunctive normal forms}
 
-We list each grid cell once by its coordinates. Coordinate maxima give the side lengths. Literals refer to cells by index. The width is the maximum number of literal occurrences in a term, with zero for the empty DNF. Width and sign bounds apply before simplification. The dependence on signs below parallels the classifications for satisfiability \cite{sat} and equivalence of constraint instances \cite{Boehler}. Our input describes just one function. A common reduction forces its only possible search description to be the OR of all cells.
+We list each grid cell once by its coordinates. Coordinate maxima give the side lengths. Literals refer to cells by index. The width is the maximum number of literal occurrences in a term, with zero for the empty DNF. Width and sign bounds apply before simplification. The dependence on signs below parallels the classifications for satisfiability \cite{sat} and equivalence of constraint instances \cite{Boehler}. Our input describes just one function. For the instances used in the lower bounds, the extreme layers leave the OR of all cells as the only possible search.
 \Needspace{16\baselineskip}
 \begin{theorem}[Recognition from a DNF]\label{thm:recognition}
 On an explicitly listed rectangular grid, recognition is NL-complete at width at most two and coNP-complete at width at most three for each of
@@ -848,7 +850,7 @@ We leave open whether the minimum number of full rectangular patch searches can 
 
 \Needspace{8\baselineskip}
 \paragraph{Verification.}
-Lean~4 proofs accompany all 18 numbered results and the dictionary error formulas in Section~\ref{sec:rules}. Start with \texttt{anc/README.md} in the source archive or the \href{https://github.com/dolonet/science/tree/72970fdd0c44f80ad41a96a35499a0712e39ef97/computer-science/grid}{online verification guide}. For Proposition~\ref{thm:differences} the bounds concern arithmetic operations and storage. For Proposition~\ref{thm:truth} the formalization counts scans, traversal steps, word slots and probes. It aligns the two extreme families by their origins instead of sorting them. The formal proofs of Theorem~\ref{thm:recognition} and Proposition~\ref{thm:minimization} use explicit machines on binary inputs. The statement index describes the models and links to the proofs. For Appendix~\ref{app:approx}, Lean verifies the smaller candidate list separately from the running time of the full enumeration. The hardness transfer takes the theorem of Khot and Saket as an external premise.
+Lean~4 proofs accompany all 18 numbered results and the dictionary error formulas in Section~\ref{sec:rules}. Start with \texttt{anc/README.md} in the source archive or the \href{https://github.com/dolonet/science/tree/72970fdd0c44f80ad41a96a35499a0712e39ef97/computer-science/grid}{online verification guide}. For Proposition~\ref{thm:differences} the bounds concern arithmetic operations and storage. For Proposition~\ref{thm:truth} the formalization counts scans, traversal steps, word slots and probes. It aligns the two extreme families by their origins instead of sorting them. The formal proofs of Theorem~\ref{thm:recognition} and Proposition~\ref{thm:minimization} use explicit machines on binary inputs. The statement index describes the models and links to the proofs. For Appendix~\ref{app:approx}, Lean verifies the smaller candidate list separately from the running time of the full enumeration. Lean proves the machine-level transfer to Min-DNF. The consequence for NP uses the external theorem of Khot and Saket.
 
 \nopagebreak[3]\paragraph{Use of generative AI.} We used generative AI to develop proofs, seek counterexamples, write verification code and draft and revise the paper.
 
@@ -930,7 +932,7 @@ Lean~4 proofs accompany all 18 numbered results and the dictionary error formula
 
 \emph{Finding the extreme layers.} Read layers in order of increasing weight. Stop after completing the first layer containing a one. If none exists, reject. Let \(p\) be this first weight and store the accepted supports there. Next read layers from weight \(n\) down to \(p+1\), again stopping after the first layer containing a one. Write \(q\) for its weight. If no such layer exists, take \(q=p\) and reuse the stored supports. The accepted supports at \(p\) and the complements of those at \(q\) give \(\mathcal L(f)\)~and~\(\mathcal H(f)\). Reject as soon as either list exceeds \(n\) members, since the position of one prescribed cell determines the shift and hence \(W\le n\).
 
-To visit a layer of weight \(k\), extend binary prefixes in depth-first order. Retain a prefix of length \(j\) and weight \(w\) exactly when \(w\le k\le w+n-j\). Testing both children costs constant time. Each prefix occurs in at most \(n-j+1\) layer traversals, so the number of retained prefixes over all layers is at most \[
+To visit a layer of weight \(k\), extend binary prefixes in depth-first order. Retain a prefix of length \(j\) and weight \(w\) exactly when \(w\le k\le w+n-j\). Testing both children costs constant time. Each prefix of length \(j\) is retained in at most \(n-j+1\) layer traversals, so the number of retained prefixes over all layers is at most \[
  \sum_{j=0}^n 2^j(n-j+1)<4\cdot 2^n.
 \]
 

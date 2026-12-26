@@ -69,6 +69,6 @@ The manuscript links to a [fixed copy of the proof library](https://github.com/d
 
 | File | SHA-256 |
 | --- | --- |
-| [TeX](paper/main.tex) | `841e6cad72fb2423e67e2fae5e40ade7d17f722b6fa789080ceeba73444d6637` |
+| [TeX](paper/main.tex) | `5ba5a4fad20eee2bfe5eae31d679b4ce61f8470eca85392049465c52d0e49112` |
 | [Lean sources](audit/sources.sha256) | `561bd5649db7cd3239372f74b87d3760c41f83b7318919412868f862f03b77f8` |
 | [Selected statements](audit/result-types.txt) | `d8b6aff2280edc94c3c37ecab91b5278876e6f8d0fc188bad95bdb1177a0c749` |
