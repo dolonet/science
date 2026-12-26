@@ -7,7 +7,7 @@ import Mathlib.Tactic.Ring
 
 namespace Wagstaff
 
-/-- The version of the BLS criterion used in the paper. Expressing the
+/-- The version of the BLS criterion for the separate discriminant check. Expressing the
 exclusion without subtraction covers negative integer discriminants too. -/
 public theorem bls {N F R : ℕ} (hN : 2 ≤ N) (hF : 1 < F)
     (he : Even F) (ho : Odd R) (split : N = F * R + 1) (bound : N < F ^ 3)

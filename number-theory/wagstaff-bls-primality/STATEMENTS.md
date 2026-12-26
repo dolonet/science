@@ -1,21 +1,56 @@
 # Reading the formalization
 
-Start at [Wagstaff.three](Wagstaff.lean). It gives the three conclusions of Result 4.2 with no hypotheses. [Basic.lean](Wagstaff/Basic.lean) defines `number p` by natural number division. For odd exponents the division is exact.
+The entry point for the [paper](release/wagstaff_bls_primality_v2.0.pdf) is [Wagstaff.parity_three](Wagstaff/Certificates.lean).
 
-| Revised manuscript | Lean declarations in namespace Wagstaff | What is checked |
+~~~lean
+Wagstaff.parity_three :
+  Nat.Prime ((2 ^ 2617 + 1) / 3) ∧
+  Nat.Prime ((2 ^ 10501 + 1) / 3) ∧
+  Nat.Prime ((2 ^ 12391 + 1) / 3)
+~~~
+
+The three conjuncts are closed statements. [Basic.lean](Wagstaff/Basic.lean) defines `number p` by natural number division. For odd exponents the division is exact. Each case file uses the corresponding vector in [ParityLists.lean](Wagstaff/ParityLists.lean).
+
+| Case file | Exact statement | Table row |
 |---|---|---|
-| §1.2 | [counterexample, evenQuotient](Wagstaff/Correction.lean) | The false positive at 1387 and the relation between the two correct divisions |
-| Proposition 2.1 | [number_mod_eight, sqrt_two_frobenius, chua_three, number_chua_three](Wagstaff/Chua.lean) | Necessity in any commutative algebra over the prime field with an element squaring to 2 |
-| Criterion 3.1 | [bls](Wagstaff/Criterion.lean) | The general sufficient condition, allowing a separate witness for each prime |
-| Tables 1 and 2 | [archiveSplit2617, shortSplit2617 and the corresponding declarations for 10501 and 12391](Wagstaff/Selections.lean) | Exact divisibility, coprimality, evenness, cubic bound, discriminant positivity and residues, and exclusion of every square |
-| Proposition 4.1 | [MinimalEven, selection_product_bound](Wagstaff/Minimal.lean), [minimal2617, minimal10501, minimal12391](Wagstaff/Selections.lean) | Every shorter submultiset of the listed odd weights fails the size test with 2 included |
-| Result 4.2 | [prime_2617](Wagstaff/W2617.lean), [prime_10501](Wagstaff/W10501.lean), [prime_12391](Wagstaff/W12391.lean) | The three short BLS certificates with base 3 and modulus 5 |
-| §5.3 | [primeStep](Wagstaff/Step.lean), [row elaborator](Wagstaff/Inputs/Replay.lean) | An auxiliary prime follows from a verified curve step, a smaller prime and the elementary point bound |
+| [Parity2617](Wagstaff/Parity2617.lean) | `Wagstaff.parity_2617 : Nat.Prime (Wagstaff.number 2617)` | `row2617` |
+| [Parity10501](Wagstaff/Parity10501.lean) | `Wagstaff.parity_10501 : Nat.Prime (Wagstaff.number 10501)` | `row10501` |
+| [Parity12391](Wagstaff/Parity12391.lean) | `Wagstaff.parity_12391 : Nat.Prime (Wagstaff.number 12391)` | `row12391` |
 
-## Dependencies of the three conclusions
+## From the criterion to the numbers
 
-Each application calls [PrimeCert.pocklington3_certK](https://github.com/b-mehta/PrimeCert/blob/347146fc4086cc40987abbcb0f286d6d036154ca/PrimeCert/Pocklington3.lean) with parameters 3, 1, 1 and witness modulus 5. This checks an instance of the general BLS test. The separate [bls](Wagstaff/Criterion.lean) declaration follows the paper's simpler cubic-bound argument. The Chua condition is never used to infer primality.
+All local names below are in the `Wagstaff` namespace.
 
-There are 60 distinct odd inputs and a shared factor 2. [Small](Wagstaff/Inputs/Small.lean) handles 20 inputs directly. The remaining 41 are in the chains for [2617](Wagstaff/Inputs/W2617.lean), [10501](Wagstaff/Inputs/W10501.lean) and [12391](Wagstaff/Inputs/W12391.lean). A step uses the conservative inequality $(q-2)^2>4n$ for a child prime $q$ and subject $n$. Three chains end early with direct checks of their remaining subjects. The [additional 99 primes](Wagstaff/Inputs/Extra.lean) belong only to the full archive.
+| Paper | Lean declarations | Mathematical content |
+|---|---|---|
+| §1 | [middle_odd, odd_digits_nonsquare](Wagstaff/Digits.lean) | The middle digit is odd. With two odd digits the discriminant is 5 modulo 8, including for negative discriminants. |
+| §1 | [example17, parity_17](Wagstaff/Example.lean), [without_p_10501](Wagstaff/Parity10501.lean) | Arithmetic and primality for the small example, and the failure of the size bound without 10501 for the specified 28 entries |
+| §2 | [orderOf_two, two_mul_dvd_sub_one, base_two_gcd](Wagstaff/Order.lean) | Order of 2 at every prime divisor under the Fermat condition. Using 2 as a witness gives gcd equal to the whole subject. |
+| §2 | [prime_of_odd_digit, parity_criterion](Wagstaff/Parity.lean) | No carry is possible at a composite. The Wagstaff case combines the congruence modulo $2p$ with Pocklington's congruence for the list product. |
+| §3 | [ParityEligible, ParityRanks, ParityMinimal, paritySwap12391](Wagstaff/ParityMinimal.lean) | Exact prime powers, candidate counts, rank of the last entry, restricted minima and both outcomes of the substitution |
+| §§3–4 | [TableRow, HasBits](Wagstaff/ParityCheck.lean), [additional_primes](Wagstaff/Certificates.lean) | All six columns, the binary lengths by consecutive powers of two, and 58 distinct additional primes |
+| §5 | [parityChecks, parity_of_checks](Wagstaff/ParityCheck.lean) | Converts the kernel evaluation of the modular powers and numerical checks into all hypotheses of the criterion |
+| §5 | [primeStep](Wagstaff/Step.lean), [row elaborator](Wagstaff/Inputs/Replay.lean) | Verifies the auxiliary curve certificates from the terminal primes up |
 
-The minimality statements range over explicit lists of prime powers, with one entry per distinct odd prime. The Python checks in the [verification guide](README.md#checking-the-results) bind these weights and the selected short lists to the original JSON. The cyclotomic attribution, historical witness replay, optional base-7 check and decimal transcription are separate reproducibility checks. They are outside the dependencies of the three Lean conclusions.
+The formal criterion even allows repeated entries. [Pocklington's test in PrimeCert](https://github.com/b-mehta/PrimeCert/blob/347146fc4086cc40987abbcb0f286d6d036154ca/PrimeCert/Pocklington.lean) yields the full power of each listed prime in the list product. Each actual vector is duplicate-free, as recorded in its table row. A successful check excludes a zero residue before subtraction when $N>1$.
+
+The case for 2617 checks primality of the exponent by `norm_num`. The two larger exponents and the replacement entry 1898685496465999273 use [Inputs/Extra.lean](Wagstaff/Inputs/Extra.lean). Of the 58 additional primes, 41 use curve chains in [W2617](Wagstaff/Inputs/W2617.lean), [W10501](Wagstaff/Inputs/W10501.lean) and [W12391](Wagstaff/Inputs/W12391.lean). The rest use direct checks in [Small](Wagstaff/Inputs/Small.lean) or Extra. A curve step requires $(q-2)^2>4n$ for child prime $q$ and subject $n$. Three chains end early with direct checks of the remaining subjects. Lean uses 233 of the 236 saved steps.
+
+## Minimum for each archived list
+
+Each `parityEligible` declaration checks the list of primes remaining after removing 2 and the exponent wherever present. It checks divisibility at the recorded exponent and nondivisibility at the next exponent. `ParityEligible.exponent` identifies this exponent with the one in mathlib's factorization of $N-1$. The `parityRanks` declarations check the prefix and final entry used by each certificate.
+
+~~~lean
+Wagstaff.parityMinimal2617  : Wagstaff.ParityMinimal 2617 15 Wagstaff.eligible2617 Wagstaff.list2617
+Wagstaff.parityMinimal10501 : Wagstaff.ParityMinimal 10501 28 Wagstaff.eligible10501 Wagstaff.list10501
+Wagstaff.parityMinimal12391 : Wagstaff.ParityMinimal 12391 15 Wagstaff.eligible12391 Wagstaff.list12391
+~~~
+
+`ParityMinimal` quantifies over every shorter subpermutation of the eligible primes. Even giving each prime its full power, the product with $2p$ has cube strictly below $N$. The product bound is [selection_product_bound](Wagstaff/Minimal.lean). The [reproduction commands](README.md#checking-the-results) compare the literal inputs in Lean to the archive, TeX, JSON, GP code and PDF. These comparisons run outside Lean.
+
+## Additional results and audit
+
+- [Correction.lean](Wagstaff/Correction.lean) includes the counterexample at 1387, the relation between the two correct divisions, and the base-99 identity in the [errata](ERRATA.md). [Chua.lean](Wagstaff/Chua.lean) establishes the necessary base-3 congruence. It is never used to infer primality.
+- [Wagstaff.three](Wagstaff.lean) retains the separate discriminant certificates in [W2617](Wagstaff/W2617.lean), [W10501](Wagstaff/W10501.lean) and [W12391](Wagstaff/W12391.lean). These use `PrimeCert.pocklington3_certK` and lists of 17, 30 and 16 primes including 2. See [Criterion.lean](Wagstaff/Criterion.lean) and [Selections.lean](Wagstaff/Selections.lean) for the corresponding criterion, bounds and residues.
+- [Audit.lean](Audit.lean) checks the imported Wagstaff statements for unexpected axioms. It also walks the transitive dependencies of `parity_three` to check the use of the new argument and exclude the older conclusions and discriminant checker. Run `lake env lean Audit.lean` after `lake build` for the precise types and axiom lists.
+- The provenance of historical records, replay of archived witnesses and the optional base-7 check are outside the Lean conclusions. No external primality verdict is assumed.

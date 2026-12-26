@@ -1,5 +1,10 @@
 module
 
+public import Wagstaff.Certificates
+public import Wagstaff.Example
+public import Wagstaff.Digits
+public import Wagstaff.Order
+public import Wagstaff.ParityMinimal
 public import Wagstaff.Chua
 public import Wagstaff.Criterion
 public import Wagstaff.Correction
@@ -11,7 +16,7 @@ public import Wagstaff.W12391
 
 namespace Wagstaff
 
-/-- All three conclusions, with no free inputs. -/
+/-- Separate verification using the discriminant certificates. -/
 public theorem three :
     Nat.Prime ((2 ^ 2617 + 1) / 3) ∧
     Nat.Prime ((2 ^ 10501 + 1) / 3) ∧

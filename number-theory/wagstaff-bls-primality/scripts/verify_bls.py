@@ -159,7 +159,7 @@ def chua(n):
 def coverage(p, f, largest=None):
     """Reconstruct Phi_d(2) and classify coverage by 3F/2, excluding Phi_1=1."""
     phi = {}
-    # Exact entries described in §§4.2–4.4. The record for 10501
+    # Exact entries in the archived cyclotomic products. The record for 10501
     # contains two genuinely partial contributions.
     portions = {3500: 21001*52501*304501, 10500: 10501*60018001} if p == 10501 else {}
     product = 1
@@ -201,7 +201,7 @@ def verify_short(n, powers):
     check_witnesses(n, dict.fromkeys(selected, 3))
     margin = (f**3).bit_length() - n.bit_length()
     prior = (previous**3).bit_length() - n.bit_length()
-    print(f"  short: {len(selected)} primes, a=3, F: {f.bit_length()} bits, {len(str(f))} digits")
+    print(f"  discriminant selection: {len(selected)} primes, a=3, F: {f.bit_length()} bits, {len(str(f))} digits")
     print(f"  bit-length difference {margin}, previous {prior}, (r, u, D) mod 5 = {residues}")
 
 
@@ -257,7 +257,7 @@ def verify(p, cert, also_seven=False):
     print(f"  F^3 > N, bit-length difference {margin}, (r, u, D) mod 11 = {residues}")
     print(f"  (s, t, Delta) mod 11 = {(s%11, t%11, (s*s-4*t)%11)}")
     print(f"  Phi (d>1): full {len(full)}/{count}, partial (bits) {partial}, absent {missing}")
-    print(f"OK W_{p}: PRIME by BLS, {len(primes)} APR-CL checks, archived and short witnesses, Chua verified")
+    print(f"OK W_{p}: PRIME by BLS, {len(primes)} APR-CL checks, archived and discriminant witnesses, Chua verified")
 
 
 def main():

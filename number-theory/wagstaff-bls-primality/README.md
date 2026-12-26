@@ -2,25 +2,37 @@
 
 Alexey Dolotov · [arXiv:2605.18555](https://arxiv.org/abs/2605.18555) · [Revised PDF](release/wagstaff_bls_primality_v2.0.pdf) · [TeX](paper/wagstaff_bls_primality_v2.0.tex) · [Statement index](STATEMENTS.md)
 
-For each of three known primes $N=(2^p+1)/3$, the revised paper gives a short BLS certificate. Multiply the odd primes in Appendix A by one another and by 2 to get $F$. All the gcd checks use base 3. In the division $R=(N-1)/F=2Fu+r$, the discriminant $r^2-8u$ is always 3 modulo 5, which excludes a square.
+The [four-page paper](release/wagstaff_bls_primality_v2.0.pdf) gives one test for three known primes $N=(2^p+1)/3$. Read the small example with $p=17$ on page 1, then try the full certificates with [PARI/GP](certificates.gp) or follow [the Lean argument](STATEMENTS.md).
 
-| $p$ | Digits in $N$ | Original checks | Short checks | $F$ bits (short) | $D$ mod 5 |
-|---:|---:|---:|---:|---:|---:|
-| 2617 | 788 | 22 | 17 | 873 | 3 |
-| 10501 | 3161 | 103 | 30 | 3529 | 3 |
-| 12391 | 3730 | 61 | 16 | 4169 | 3 |
-
-The short counts are minimal for even products from each archived list under $F^3>N$. This statement does not compare different factor lists or other size bounds.
-
-**Correction to [v1](https://arxiv.org/abs/2605.18555v1).** The printed formula divided $N-1$ by $F$, so its remainder was always zero. The [counterexample](Wagstaff/Correction.lean) is $1387=19\cdot73$. The archived program divided $R$ by $F$ and used a different expression. It gives the same integer discriminant as the revised test on the three original products. The revision also credits previous BLS computations for [10501](https://t5k.org/primes/page.php?id=29287) and [12391](https://t5k.org/primes/page.php?id=27688), and withdraws the claimed survey limit and uniqueness assertion for Chua bases.
+The key step is to include $2p$ in $F$ before choosing any additional primes. Every prime divisor of $N$ is already $1$ modulo $2p$. For the remaining primes we use base 3. Once $F^3>N$, the final check asks whether $\lfloor N/F^2\rfloor$ is odd.
 
 ## Checking the results
 
-Run from `number-theory/wagstaff-bls-primality`. The two routes share the numerical subjects and prime lists. Neither requires online factor tables.
+Run the commands from `number-theory/wagstaff-bls-primality`. The two verification routes use the same lists. Neither requires online factor tables.
+
+### PARI/GP
+
+With PARI/GP 2.15.4, run
+
+~~~sh
+gp -fq -s 134217728 < certificates.gp
+~~~
+
+Compare all three output rows. Each call checks primality of the inputs by APR-CL, divisibility, size, parity, one Fermat congruence and $k$ gcd conditions. A failed condition returns zero. This route uses no elliptic-curve certificates.
+
+| $p$ | $k$ | bits of $B^3$ | bits of $N$ | bits of $F^3$ | leading digit mod 8 |
+|---:|---:|---:|---:|---:|---:|
+| 2617 | 15 | 2591 | 2616 | 2629 | 1 |
+| 10501 | 28 | 10399 | 10500 | 10514 | 3 |
+| 12391 | 15 | 12358 | 12390 | 12540 | 5 |
+
+Here $F=2p q_1\cdots q_k$ and $B=F/q_k$. For $p=12391$ the 15 largest available powers already clear the bound, but the leading digit is even. Replacing the fifteenth prime by the sixteenth changes its parity. The [JSON lists](data/parity.json) record the exact decimal entries and ranks.
+
+**Scope of the minimum.** Keep $2p$ fixed. The $k-1$ largest remaining prime powers from each [archived list](https://doi.org/10.5281/zenodo.19645478) give $B$, and $B^3<N$. Thus $k$ is minimal for these candidates and the bound $F^3>N$. A different source of factors or a different size criterion could change the minimum. Checking minimality requires the archive. Checking the three primality certificates requires only the printed vectors and the exponents.
 
 ### Lean
 
-[Wagstaff.three](Wagstaff.lean) states all three primality conclusions with literal exponents and no hypotheses. With Git and elan available, use the [pinned Lean 4.37.0 toolchain](lean-toolchain) and [manifest](lake-manifest.json). The first build downloads dependencies. Limiting Lean threads controls peak memory.
+[Wagstaff.parity_three](Wagstaff/Certificates.lean) gives all three primality conclusions without hypotheses. With Git and elan available, use the [pinned Lean 4.37.0 toolchain](lean-toolchain) and [manifest](lake-manifest.json). The first build fetches dependencies. The cache command selects the mathlib imports used here.
 
 ~~~sh
 export LEAN_NUM_THREADS=3
@@ -36,32 +48,31 @@ lake env lean Audit.lean
 lake env leanchecker -v Wagstaff
 ~~~
 
-The cache command selects mathlib dependencies used here. The default build checks the paper statements and all 160 distinct archived input primes. To check a single case use, for example, `lake build Wagstaff.W2617`. The two large cases can take several minutes. A C compiler warning about bit-field truncation in the generated HexPrimality table may appear during dependency compilation.
+For just the three primality statements in the paper run `lake build Wagstaff.Certificates`. For one case try `lake build Wagstaff.Parity2617`. The default target also includes the minimality results, corrections, all 160 archived input primes and a separate discriminant verification. The two large cases can take several minutes.
 
-[Audit.lean](Audit.lean) checks the imported Wagstaff declarations against the standard axiom list and prints the combined statement. The last command asks the Lean kernel to replay this project's modules from their imports. This is a separate check with the same kernel. It uses more memory than the ordinary build.
+[Audit.lean](Audit.lean) lists the statements, checks axioms and inspects the dependencies of `Wagstaff.parity_three`. It rejects shortcuts via the older primality results or the BLS discriminant checker. The final command replays all local modules in Lean’s kernel. This can take substantially more memory than the ordinary build. One run with four Lean threads used about 20 GiB. Lower `LEAN_NUM_THREADS` on smaller machines. The C compiler can warn about a truncated bit field in the generated HexPrimality table. The kernel checks the resulting mathematical terms separately.
 
-[PrimeCert](https://github.com/b-mehta/PrimeCert) implements the BLS check. [Hex](https://github.com/leanprover/hex-ecpp-theory) supplies the curve arithmetic for 41 auxiliary primes. PARI proposed the chains in [inputs.json](data/inputs.json). The kernel verifies the checked steps and the terminal primes. Building the formalization requires neither GP nor Python.
+[PrimeCert](https://github.com/b-mehta/PrimeCert) supplies Pocklington's order argument and modular arithmetic. [Hex](https://github.com/leanprover/hex-ecpp-theory) supplies elliptic-curve arithmetic for 41 auxiliary primes. Lean verifies the steps it uses from the [saved chains](data/inputs.json) and checks the terminal primes. Building the formalization requires neither GP nor Python.
 
-### Arithmetic and the printed data
+### Data, typesetting and regression tests
 
-Use Python 3.10 or later and PARI/GP (tested with 2.15.4). The optional gmpy2 package accelerates modular arithmetic. Poppler's pdftotext is required for the PDF comparison.
+Use Python 3.10 or later, PARI/GP and Poppler's `pdftotext`. The optional gmpy2 package accelerates modular arithmetic.
 
 ~~~sh
-python3 -B scripts/test_verify_bls.py
-python3 -O -B scripts/test_verify_bls.py
-python3 -B scripts/verify_bls.py --also-seven
+python3 -B scripts/tables.py
+python3 -B scripts/parity.py
+python3 -B scripts/parity_minimal.py
 python3 -B scripts/inputs.py --pari
-python3 -B scripts/selections.py
-python3 -B scripts/cases.py
 python3 -B scripts/paper.py --gp --pdf release/wagstaff_bls_primality_v2.0.pdf
+python3 -B scripts/test_parity.py
+python3 -O -B scripts/test_parity.py
 ~~~
 
-- [verify_bls.py](scripts/verify_bls.py) uses the APR-CL option of GP for every entry, reconstructs the exact powers and both products, checks the original and short witnesses, and runs the Chua congruence. This route is independent of ECPP. The optional flag checks base 7 on the original lists. A single certificate path restricts verification to that case.
-- [inputs.py](scripts/inputs.py) compares the generated Lean declarations to the saved chains and original subjects. The flag also asks GP to validate the complete chains. [selections.py](scripts/selections.py) and [cases.py](scripts/cases.py) check the weight lists and formal applications. These comparisons link the serialized data to the numerals in Lean.
-- [paper.py](scripts/paper.py) compares the printed lists with the selected inputs. The two flags run the exact GP function in the manuscript and compare all decimal entries extracted from the typeset PDF. Only use the GP option on trusted TeX source.
-- The four rendering scripts accept `--write` to refresh generated material. Normal checks are read-only. The Python arithmetic checker does not call the old discovery programs.
+- [tables.py](scripts/tables.py) derives the three selections from the archived witness keys and checks the table. [parity.py](scripts/parity.py) and [parity_minimal.py](scripts/parity_minimal.py) compare the Lean numerals, prime references and eligible lists against the JSON files.
+- [inputs.py](scripts/inputs.py) compares the auxiliary Lean declarations with the saved chains and original subjects. The flag also asks GP to validate the complete chains.
+- [paper.py](scripts/paper.py) checks the decimal strings, table and GP program in TeX, the standalone file and the PDF. The GP flag executes the code from the manuscript. Use it only with trusted source. The tests include invalid vectors and the rejected fifteenth prime.
 
-To typeset the paper with pdfLaTeX, run the following from the same directory.
+To rebuild the document with pdfLaTeX, run
 
 ~~~sh
 out=$(mktemp -d)
@@ -71,6 +82,20 @@ for pass in 1 2 3; do
 done
 python3 -B scripts/paper.py --pdf "$out/wagstaff_bls_primality_v2.0.pdf"
 ~~~
+
+### Earlier certificates and corrections
+
+[Errata for arXiv v1](ERRATA.md) describe the false positive at 1387, the archived program and prior verifications. For reproducibility we retain the archive with 22, 103 and 61 witnesses and the intermediate discriminant certificates with 17, 30 and 16 witnesses. The latter count every prime including 2. The paper counts only additional primes beyond $2p$.
+
+~~~sh
+python3 -B scripts/verify_bls.py --also-seven
+python3 -B scripts/selections.py
+python3 -B scripts/cases.py
+python3 -B scripts/test_verify_bls.py
+python3 -O -B scripts/test_verify_bls.py
+~~~
+
+[verify_bls.py](scripts/verify_bls.py) replays the original and intermediate witnesses and the auxiliary Chua congruence. Its optional flag tests base 7 on the original lists. [selections.py](scripts/selections.py) and [cases.py](scripts/cases.py) check the corresponding Lean files. The historical discovery scripts are never invoked.
 
 ## Sources and licenses
 

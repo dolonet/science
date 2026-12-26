@@ -16,6 +16,6 @@ Lean proofs of NP-completeness and exact counting for Andreev’s problem, VNP-c
 
 Alexey Dolotov · [arXiv:2605.18555](https://arxiv.org/abs/2605.18555)
 
-Lean checks the primality of the Wagstaff numbers at 2617, 10501 and 12391. All three short certificates use base 3 and the same nonsquare residue modulo 5.
+Lean checks the primality of the Wagstaff numbers at 2617, 10501 and 12391. The three certificates use base 3 and a parity test. Lean also verifies the minimum number of additional primes from each archived list at the cubic bound.
 
 [PDF](number-theory/wagstaff-bls-primality/release/wagstaff_bls_primality_v2.0.pdf) · [TeX](number-theory/wagstaff-bls-primality/paper/wagstaff_bls_primality_v2.0.tex) · [Statement index](number-theory/wagstaff-bls-primality/STATEMENTS.md) · [Build and verification](number-theory/wagstaff-bls-primality/README.md#checking-the-results)

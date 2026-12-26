@@ -1,4 +1,4 @@
-"""Generate the Lean input declarations for arXiv:2605.18555v2.
+"""Generate the Lean input declarations for the Wagstaff certificates.
 
   python3 -B scripts/inputs.py             # check generated files, no GP required
   python3 -B scripts/inputs.py --pari      # also replay every frozen PARI chain
@@ -172,7 +172,7 @@ def main():
             path.write_text(source, encoding="utf-8")
         require(path.read_bytes() == source.encode(), f"stale source {name}")
     steps = sum(len(replay_rows(q, certs[str(q)])[0]) for q in roots)
-    print(f"{len(used)} short-set inputs, {len(extra)} additional archived inputs, "
+    print(f"{len(used)} discriminant inputs, {len(extra)} additional archived inputs, "
           f"{len(roots)} ECPP chains, {steps} of {sum(map(len, certs.values()))} rows used")
 
 

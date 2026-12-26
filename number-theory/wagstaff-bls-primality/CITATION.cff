@@ -28,7 +28,8 @@ keywords:
   - primality testing
   - Brillhart-Lehmer-Selfridge
   - APR-CL
-  - cyclotomic decomposition
+  - Pocklington
+  - Lean
 preferred-citation:
   type: article
   title: >-
