@@ -1,10 +1,10 @@
-"""Bind the lists, bit counts and direct Lean applications to data/parity.json."""
+"""Bind the five Lean applications to data/parity.json and data/primepages.json."""
 
 import argparse
 import json
 from pathlib import Path
 
-from tables import lists
+from tables import lists, shorter_lists
 from verify_bls import DATA, require, unique_object
 
 ROOT = Path(__file__).resolve().parents[1] / "Wagstaff"
@@ -34,15 +34,28 @@ def render_case(row):
 public theorem without_p_10501 : (2 * list10501.prod) ^ 3 < number 10501 := by
   decide +kernel
 """
-        if p == 10501
+        if p == 10501 and "append" not in row
         else ""
     )
-    return f"""{HEADER}
+    header = HEADER
+    vector, name, table = f"list{p}", f"parity_{p}", f"row{p}"
+    new_import, definition, simplifications = "", "", ""
+    if "append" in row:
+        header = HEADER.replace("data/parity.json", "data/parity.json and data/primepages.json")
+        vector, name, table = f"shortList{p}", f"short_{p}", f"shortRow{p}"
+        new_import = "\npublic import Wagstaff.Inputs.PrimePages"
+        definition = f"""
+@[expose] public def {vector} : List ℕ :=
+  list{p}.take {row["take"]} ++ [{", ".join(row["append"])}]
+"""
+        simplifications = f"""{vector}, List.take_succ_cons, List.take_zero,
+      List.cons_append, List.nil_append, """
+    return f"""{header}
 public import Wagstaff.ParityCheck
 public import Wagstaff.ParityLists
 public import Wagstaff.Inputs.Small
 public import Wagstaff.Inputs.Extra
-public import Wagstaff.Inputs.W{p}
+public import Wagstaff.Inputs.W{p}{new_import}
 import Mathlib.Tactic.NormNum.Prime
 
 namespace Wagstaff
@@ -50,14 +63,14 @@ namespace Wagstaff
 set_option exponentiation.threshold 13000
 set_option maxHeartbeats 8000000
 set_option maxRecDepth 65536
-
-public theorem row{p} : TableRow {p} list{p} {k} {b} {n} {f} {r} := by
+{definition}
+public theorem {table} : TableRow {p} {vector} {k} {b} {n} {f} {r} := by
   decide +kernel
 {example}
 /-- Apply the parity criterion to the exact vector printed in the paper. -/
-public theorem parity_{p} : Nat.Prime (number {p}) := by
-  apply parity_of_checks (L := list{p}) {exponent} (by decide)
-  · simp only [list{p}, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true]
+public theorem {name} : Nat.Prime (number {p}) := by
+  apply parity_of_checks (L := {vector}) {exponent} (by decide)
+  · simp only [{simplifications}list{p}, List.forall_mem_cons, List.not_mem_nil, false_implies, implies_true]
     exact ⟨{primes},
       trivial⟩
   · exact (rfl : true = true)
@@ -77,9 +90,11 @@ def main():
     files = {"ParityLists": render_lists(rows)}
     for d in rows:
         files[f"Parity{d['p']}"] = render_case(d)
+    for d in shorter_lists(rows):
+        files[f"Short{d['p']}"] = render_case(d)
     for name, contents in files.items():
         path = ROOT / f"{name}.lean"
-        if args.write:
+        if args.write and (not path.exists() or path.read_bytes() != contents.encode()):
             path.write_text(contents, encoding="utf-8")
         require(
             path.read_text(encoding="utf-8") == contents, f"out of date: {path.name}"

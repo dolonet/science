@@ -1,6 +1,8 @@
 module
 
 public import Wagstaff.Certificates
+public import Wagstaff.Short10501
+public import Wagstaff.Short12391
 public import Wagstaff.Example
 public import Wagstaff.Digits
 public import Wagstaff.Order

@@ -27,29 +27,34 @@
 We give explicit $N-1$ certificates for three known Wagstaff primes
 $N=(2^p+1)/3$ with $p=2617,10501,12391$. We choose a divisor
 $F=2p q_1\cdots q_k$ of $N-1$ with $F^3>N$ and
-$\lfloor N/F^2\rfloor$ odd. This parity condition settles the final
-square test. The order of $2$ modulo each prime divisor of $N$
-leaves only the $q_i$ to be tested, all with witness $3$.
-The values $k=15,28,15$ are minimal for the respective archived
-lists and the cubic bound with $2p$ fixed. We print the
-certificates in full and verify them in Lean and in PARI/GP.
+$\lfloor N/F^2\rfloor$ odd. The order of $2$ modulo each prime divisor
+of $N$ supplies the factor $2p$. Each certificate uses one Fermat
+congruence and one gcd check modulo $N$ per $q_i$, all with base $3$.
+From the three archived lists we select
+$15,28,15$ primes, respectively. With $2p$ fixed, no shorter selection
+from the same list meets the cubic bound.
+Three further primes from PrimePages reduce the last two counts to
+$26$ and $13$. We print all five factor lists and verify each
+certificate in Lean and PARI/GP.
 \end{abstract}
 \maketitle
 
 \section{The certificates}
 
 How much of $N-1$ must we factor to certify that $N$ is prime?
-In Pocklington's criterion a factored divisor $F>\sqrt N$ suffices.
-Brillhart, Lehmer and Selfridge~\cite[Theorems~4 and~5]{BLS}
-lower the threshold to $F>\sqrt[3]{N}$ with an additional
-square test. Since $F\mid N-1$, we can write $N$ in base $F$ as in~\cite[Theorem~4.1.5]{CP},
+Given a factored divisor $F$ of $N-1$, Pocklington's tests force
+each prime divisor of $N$ to be $1$ modulo $F$. This suffices if
+$F>\sqrt N$. We use the cubic bound in the following version
+of the Brillhart--Lehmer--Selfridge test~\cite[pp.~623--624]{BLS}.
+For $F^3>N$, write $N$ in base $F$ as in~\cite[Theorem~4.1.5]{CP},
 \[
    N=c_2 F^2+c_1 F+1,\qquad 0\le c_1,c_2<F.
 \]
 For even $F$ and $N\equiv3\pmod4$, the middle digit $c_1$ is odd.
-If we can make $c_2$ odd as well, the discriminant $c_1^2-4c_2$
-is $5$ modulo $8$, a nonsquare. Section~\ref{sec:why} gives a direct
-argument that needs only the parity of the digits.
+We choose $F$ to make $c_2$ odd as well. Then the discriminant
+$c_1^2-4c_2$ is $5$ modulo $8$, a nonsquare. The direct argument
+in Section~\ref{sec:why} uses the parity observation of Brillhart,
+Lehmer and Selfridge~\cite[p.~624, (6)]{BLS}.
 
 For a prime $p>3$, put $N=W_p=(2^p+1)/3$. Every prime divisor of
 $W_p$ is $1$ modulo $2p$~\cite[p.~2]{BLM}. We can therefore include
@@ -87,18 +92,22 @@ Thus $W_{17}$ is prime.
 \noindent\textbf{Earlier computations.}
 Morain~\cite{Morain} certified $W_{2617}$ using elliptic curves and
 credited Atkin with observing that the factors of $W_{2617}-1$
-would suffice. For $W_{10501}$ and $W_{12391}$ the PrimePages
-records~\cite{PP10501,PP12391} include successful PFGW $N-1$
-tests from March 2023.
+would suffice. Pi~\cite{Pi} also treated $W_{2617}$. For $W_{10501}$
+and $W_{12391}$ the PrimePages logs~\cite{PP10501,PP12391} record
+successful PFGW runs ending with an $N-1$ test in March 2023.
 
 \clearpage
 \section{Why parity suffices}\label{sec:why}
 
 \begin{proof}[Justification of the criterion]
-Since $3N=2^p+1$, $N\equiv3\pmod4$. Let $\ell$ be a prime divisor of $N$. Then $\ell$ is odd, and the congruence
-for $3$ excludes $\ell=3$. Since $2^p\equiv-1\pmod\ell$, the
-order of $2$ divides $2p$ but does not divide $p$. Order $2$ would
-give $\ell\mid 2^2-1=3$. Hence the order is $2p$, so $2p\mid\ell-1$.
+Since $3N=2^p+1$, we have $N\equiv3\pmod4$. If $3\mid N$, then
+$2^p\equiv-1\pmod9$ and $4^p\equiv1\pmod9$. But $4$ has order $3$
+modulo $9$, so $3\mid p$, a contradiction.
+
+Let $\ell$ be a prime divisor of $N$. Since $\ell$ is odd and
+$2^p\equiv-1\pmod\ell$, the order of $2$ divides $2p$ but does not
+divide $p$. Order $2$ would give $\ell\mid 2^2-1=3$. Hence the order
+is $2p$, so $2p\mid\ell-1$.
 
 Let $d$ be the order of $3$ modulo $\ell$. Then $d\mid N-1$. For each $q_i$,
 the gcd condition says $d\nmid(N-1)/q_i$. Thus $q_i\mid d$,
@@ -115,21 +124,21 @@ We must rule out a carry from the middle digit. Since $N<F^3$,
 we have $ab<F$. Also $(a-1)(b-1)\ge0$, so $a+b\le ab+1\le F$.
 As $N\equiv3\pmod4$ and $F$ is even,
 $(a+b)F\equiv2\pmod4$, forcing $a+b$ to be odd.
-In particular $a+b\ne F$. There is no carry, and the digits are
-$c_1=a+b$ and $c_2=ab$. But an odd sum makes the product even,
+In particular $a+b\ne F$. There is no carry, so $c_1=a+b$ and
+$c_2=ab$. This explains the square test in Section~1, since
+$c_1^2-4c_2=(a-b)^2$. Here an odd sum makes the product even,
 contrary to the choice of $c_2$.
 \end{proof}
 
-Base $2$ cannot serve as the witness. It gives a gcd of $N$
-for every $q_i$, since
+Base $2$ fails the gcd test for every additional prime $q_i$.
+The gcd equals $N$, since
 $2p\mid(N-1)/q_i$ and $2^p\equiv-1\pmod N$.
 
 \section{Choosing the factors}\label{sec:choice}
 
-Fix $2p$. From the keys of \texttt{witnesses} in the corresponding
-archived certificate~\cite{data}, remove $2$ and $p$ wherever present.
-For $p=2617$ the list already omits $p$.
-This leaves $21$, $101$ and $59$ candidates, respectively. Rank each
+Fix $2p$. In each original certificate~\cite{data}, remove $2$ and $p$
+from the keys of \texttt{witnesses} wherever present. This leaves $21$,
+$101$ and $59$ candidates, respectively. Rank each
 $q$ by the largest power of $q$ dividing $N-1$, in decreasing order.
 Multiply $2p$ by these powers until the cube first exceeds $N$.
 Every power used here has exponent one.
@@ -158,26 +167,26 @@ gives a product at most $B$, even at full multiplicity.
 Since $B^3<N$, the displayed $k$ is minimal for this list and bound.
 
 \medskip
-\noindent\textbf{Correction to v1.}
+\noindent\textbf{Correction to \href{https://arxiv.org/abs/2605.18555v1}{arXiv:2605.18555v1}.}
 Section~3 of v1 took the remainder of $N-1$ modulo $F$, which is
 always zero. For $1387=19\cdot73$, $F=18$ and witnesses $18,2$ for $2,3$,
-the printed discriminant is $-616$. The test would accept this composite.
+the printed formula gives $0^2-8\cdot77=-616$ and accepts this composite.
 The archived program instead divided $(N-1)/F$ by $F$.
 In this example $77=4\cdot18+5$ gives $5^2-4\cdot4=9$,
-a square. We withdraw the priority claim, the uniqueness claim in
-Remark~2.5 and the proposed limit on the $N-1$ method.
-Details appear in the accompanying errata.
+a square. We withdraw the priority claim, the assertion in Remark~2.5
+that only the Chua base $3$ has both symbols determined by $(2/Q)$,
+and the proposed limit on the $N-1$ method.
+See \texttt{ERRATA.md} for details.
 
 \clearpage
-\section{The three lists}\label{sec:lists}
+\section{The certificate lists}\label{sec:lists}
 
-Each vector gives $q_1,\ldots,q_k$ in order. The factors $2$ and $p$
-are supplied by the program on the next page. A line break within
-an integer continues its decimal expansion. PARI/GP ignores these
-breaks inside braces.
+The three vectors $L$ give the primes $q_1,\ldots,q_k$ from Section~\ref{sec:choice}.
+The program supplies $2p$. PARI/GP ignores line breaks within braces,
+including those inside long integers.
 \medskip
 \begingroup
-\fontsize{9}{11.4}\selectfont
+\fontsize{9}{10.8}\selectfont
 % BEGIN CERTIFICATES
 \begin{verbatim}
 {L2617 = [30414028470765822165976581508161866432602988327347, 2077756847362348863128179,
@@ -221,26 +230,37 @@ breaks inside braces.
 359931645741056789631351742091222797125100809698191524292297,
 1102272524932426318899113975892645895609, 34612315434702943134556428791471,
 4410975230650827973711, 2756788662198217256191, 1898685496465999273];}
+
+{S10501 = concat(L10501[1..24],
+ [65421109382455481340378766501, 90924211718784632332866751]);}
+{S12391 = concat(L12391[1..12],
+ [21256743751927370220630952377105576570016395501658460697868351]);}
 \end{verbatim}
 % END CERTIFICATES
 \endgroup
 
 \medskip
+\noindent\textbf{Beyond the archive.}
+The two vectors $S$ keep the first $24$ and $12$ entries of the
+corresponding lists and append primes from the PrimePages
+logs~\cite{PP10501,PP12391}. These give $26$ and $13$ gcd checks.
+We make no claim of minimality for these two lists.
+
+\smallskip
 \noindent\textbf{Electronic files.}
-The accompanying \href{https://github.com/dolonet/science/pull/2}{source files}
-include the vectors and verifier in \texttt{certificates.gp}.
-The same entries appear as decimal strings in \texttt{data/parity.json}.
-The file \texttt{STATEMENTS.md} lists the Lean declarations.
-All files are in the directory \path{number-theory/wagstaff-primes}
-of \url{https://github.com/dolonet/science}.
+The \href{https://github.com/dolonet/science/pull/2}{project directory}
+contains \texttt{certificates.gp} and the Lean sources.
+The file \texttt{STATEMENTS.md} lists the formal results, including
+\texttt{Wagstaff.short\_10501} and \texttt{Wagstaff.short\_12391} for the two shorter lists.
 
 \clearpage
 \section{Verification}
 
-Start PARI/GP~\cite{PARI} with \verb|gp -fq -s 134217728| and enter the
-three vectors followed by the code below. It uses \verb|isprime(q,2)|
-for APR-CL and \verb|\| for integer division. A failed check returns $0$.
-\begingroup\small
+Run \verb|gp -fq -s 134217728 < certificates.gp| in the project directory.
+The file contains the vectors of Section~\ref{sec:lists} and the PARI/GP~\cite{PARI} code
+below for nonempty lists. Here \verb|isprime(q,2)| uses APR-CL and
+\verb|\| denotes integer division.
+\begingroup\fontsize{9}{10.8}\selectfont
 \begin{verbatim}
 default(nbthreads,1);
 check(p,L) = {
@@ -259,21 +279,23 @@ check(p,L) = {
   B=F\L[#L];
   return([p,#L,#binary(B^3),#binary(N),#binary(F^3),c2%8]);
 }
-
 print(check(2617,L2617))
 print(check(10501,L10501))
 print(check(12391,L12391))
+print(check(10501,S10501))
+print(check(12391,S12391))
 \end{verbatim}
 \endgroup
-The three calls check three Fermat congruences and $58$ gcd conditions.
-They reproduce the rows of Section~\ref{sec:choice}, establishing the primality
-of $W_{2617}$, $W_{10501}$ and $W_{12391}$.
+Failure returns $0$. The first three calls reproduce the table and
+certify all three primes. The last two give $c_2\equiv5,3\pmod8$,
+respectively, with $B=F/q_k$ simply omitting the last entry.
+Checking minimality also requires the archive~\cite{data}.
 
-In Lean~4, \texttt{Wagstaff.parity\_three} gives the same conclusions
-without hypotheses. The kernel checks the criterion, its application
-to the printed vectors, the numerical table and the minimality argument.
-Lean uses elliptic curves for $41$ auxiliary primes. PARI/GP uses
-APR-CL for all the input primes.
+In Lean~4, \texttt{Wagstaff.parity\_three} gives all three conclusions
+without hypotheses. The kernel checks the criterion, all five applications,
+the table and minimality for the archived lists encoded in Lean.
+Separate scripts compare the inputs with the archive and the printed
+vectors. Lean uses elliptic curves for $44$ auxiliary primes.
 
 \smallskip
 \noindent\textbf{Use of generative AI.}
@@ -297,6 +319,8 @@ primality of $(2^{3539}+1)/3$}}, Advances in Cryptology --- EUROCRYPT '90,
 Lecture Notes in Comput. Sci. \textbf{473} (1991), 110--123.
 \bibitem{PARI} The PARI Group, \emph{PARI/GP}, version 2.15.4,
 \url{https://pari.math.u-bordeaux.fr/}.
+\bibitem{Pi} X.~M.~Pi, \href{https://t5k.org/top20/page.php?id=67}{\emph{Primes of the form $(2^p+1)/3$}},
+J. Math. (Wuhan) \textbf{19} (1999), 199--202.
 \bibitem{PP10501} PrimePages, \emph{Verification data for $(2^{10501}+1)/3$},
 \url{https://t5k.org/primes/page.php?id=29287}.
 \bibitem{PP12391} PrimePages, \emph{Verification data for $(2^{12391}+1)/3$},

@@ -49,11 +49,27 @@ class ParityTests(unittest.TestCase):
         self.assertEqual((n - 1) % f, 0)
         self.assertEqual(n // (f * f) % 2, 0)
 
+    def test_primepages_prefixes_and_rows(self):
+        main = tables.lists()
+        short = tables.shorter_lists(main)
+        self.assertEqual([d["table"] for d in short], [
+            [10501, 26, 10274, 10500, 10533, 5],
+            [12391, 13, 11929, 12390, 12540, 3],
+        ])
+        for row, old, size in zip(short, main[1:], [24, 12], strict=True):
+            self.assertEqual(row["primes"], old["primes"][:size] + row["append"])
+            qs = list(map(int, row["primes"]))
+            n = (2**row["p"] + 1) // 3
+            check_witnesses(n, dict.fromkeys(qs, 3))
+
     def test_printed_gp_rejects_bad_inputs(self):
-        # The program itself, with the three expensive calls replaced by controls.
+        # The printed program with its five calls replaced by controls.
         body = paper.GP.read_text().split("print(check(")[0]
         controls = """
 print(check(17,[5]))
+print(check(11,[]))
+print(check(10501,concat(L10501[1..24],S10501[25..25])))
+print(check(12391,concat(L12391[1..12],[S12391[13]+1])))
 print(check(17,[5,5]))
 print(check(17,[2]))
 print(check(17,[17]))
@@ -73,7 +89,7 @@ print(check(12391,L12391))
         self.assertEqual((run.returncode, run.stderr), (0, ""))
         self.assertEqual(
             [json.loads(s) for s in run.stdout.splitlines()],
-            [[17, 1, 16, 16, 23, 1]] + [0] * 7,
+            [[17, 1, 16, 16, 23, 1]] + [0] * 10,
         )
 
     def test_vector_extraction(self):

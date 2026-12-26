@@ -85,6 +85,6 @@ public theorem parity_criterion {p : ℕ} {L : List ℕ}
   have hq := pocklington_test (number p) L.prod (by omega) hd
     (fun q h => ⟨3, fermat, tests q h⟩) l hl hln
   rw [Nat.ModEq.comm, Nat.modEq_iff_dvd' hl.one_le] at hq ⊢
-  exact cop.mul_dvd_of_dvd_of_dvd (two_mul_dvd_sub_one hp (by omega) heq fermat hl hln) hq
+  exact cop.mul_dvd_of_dvd_of_dvd (two_mul_dvd_sub_one hp hp3 heq hl hln) hq
 
 end Wagstaff

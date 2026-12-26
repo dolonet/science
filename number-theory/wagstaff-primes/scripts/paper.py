@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 from verify_bls import CASES, require, unique_object
-from tables import JSON, TEX, ROOT, check_table, lists
+from tables import JSON, TEX, ROOT, check_table, lists, shorter_lists
 
 GP = ROOT / "certificates.gp"
 START, END = "% BEGIN CERTIFICATES", "% END CERTIFICATES"
@@ -30,6 +30,15 @@ def vectors(records):
     return "\n\n".join(blocks)
 
 
+def supplements(rows):
+    blocks = []
+    for row in rows:
+        p, take = row["p"], row["take"]
+        added = ", ".join(row["append"])
+        blocks.append(f"{{S{p} = concat(L{p}[1..{take}],\n [{added}]);}}")
+    return "\n".join(blocks)
+
+
 def extract(raw):
     text = re.sub(r"\s+", "", raw)
     pairs = re.findall(r"\{L([0-9]+)=\[([0-9,]+)\];\}", text)
@@ -40,10 +49,11 @@ def extract(raw):
     return [items.split(",") for _, items in pairs]
 
 
-def check_pdf(path, records, code):
+def check_pdf(path, records, code, additions):
     raw = subprocess.check_output(["pdftotext", "-layout", path, "-"], text=True)
     require(extract(raw) == [d["primes"] for d in records], "PDF decimal mismatch")
     plain = re.sub(r"\s+", "", raw)
+    require(plain.count(re.sub(r"\s+", "", additions)) == 1, "PDF supplement mismatch")
     require(plain.count(re.sub(r"\s+", "", code)) == 1, "PDF code mismatch")
     rows = [
         line.split()
@@ -77,7 +87,9 @@ def main():
     check_table(tex, records)
     before, rest = tex.split(START)
     actual, after = rest.split(END)
-    inputs = vectors(records)
+    short = shorter_lists(records)
+    additions = supplements(short)
+    inputs = vectors(records) + "\n\n" + additions
     expected = (
         "\n" + r"\begin{verbatim}" + "\n" + inputs + "\n" + r"\end{verbatim}" + "\n"
     )
@@ -96,7 +108,7 @@ def main():
             "JSON data",
         )
     if args.pdf:
-        check_pdf(args.pdf, records, code)
+        check_pdf(args.pdf, records, code, additions)
     if args.gp:
         run = subprocess.run(
             ["gp", "-fq", "-s", "134217728"],
@@ -108,12 +120,12 @@ def main():
         require(run.returncode == 0 and not run.stderr, run.stderr)
         require(
             [json.loads(r) for r in run.stdout.splitlines()]
-            == [d["table"] for d in records],
+            == [d["table"] for d in records + short],
             "unexpected GP output",
         )
         print(run.stdout.strip())
     print(
-        "All 58 primes, three rows and PARI/GP code agree"
+        "All 58 archived entries, three new primes, printed table and PARI/GP code agree"
         + (" including PDF text" if args.pdf else "")
     )
 

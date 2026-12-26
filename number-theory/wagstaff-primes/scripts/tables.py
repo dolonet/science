@@ -3,6 +3,7 @@
 import json
 from math import gcd, prod
 from pathlib import Path
+import re
 from verify_bls import (
     CASES,
     DATA,
@@ -75,6 +76,30 @@ def lists():
     return [certificate(p) for p in CASES]
 
 
+def shorter_lists(records):
+    """Keep the indicated prefixes and append fully printed PrimePages entries."""
+    data = json.loads((DATA / "primepages.json").read_text(), object_pairs_hook=unique_object)
+    require([d["p"] for d in data] == [10501, 12391], "PrimePages cases")
+    original = {d["p"]: d["primes"] for d in records}
+    for row in data:
+        p, take, extra = row["p"], row["take"], row["append"]
+        require(type(take) is int and 0 < take < len(original[p]), "prefix length")
+        require(extra and all(re.fullmatch(r"[1-9][0-9]*", q) for q in extra), "new entries")
+        _, archived, _ = read_certificate(DATA / f"bls_certificate_w{p}.json")
+        require(set(extra).isdisjoint(archived["witnesses"]), "expected new candidates")
+        row["primes"] = original[p][:take] + extra
+        qs = list(map(int, row["primes"]))
+        require(len(set(qs)) == len(qs) < len(original[p]), "shorter list")
+        n = (2**p + 1) // 3
+        f = 2 * p * prod(qs)
+        b = f // qs[-1]
+        require((n - 1) % f == 0 and n < f**3 and n // f**2 % 2, "short certificate")
+        require(row["table"] == [
+            p, len(qs), (b**3).bit_length(), n.bit_length(), (f**3).bit_length(), n // f**2 % 8
+        ], "short row")
+    return data
+
+
 def check_table(tex, records):
     body = tex.split(r"\midrule")[1].split(r"\bottomrule")[0]
     rows = [
@@ -99,3 +124,5 @@ if __name__ == "__main__":
     )
     for d in records:
         print(d["table"], "eligible", d["eligible_count"], "last rank", d["final_rank"])
+    for d in shorter_lists(records):
+        print(d["table"], "with entries from", d["source"])
