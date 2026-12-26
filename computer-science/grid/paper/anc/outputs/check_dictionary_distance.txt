@@ -1,0 +1,6 @@
+(1,) functions: 4 dictionary size limits: 2
+(2,) functions: 16 dictionary size limits: 3
+(3,) functions: 256 dictionary size limits: 5
+(4,) functions: 65536 dictionary size limits: 9
+(2, 2) functions: 65536 dictionary size limits: 11
+01 on three cells, budgets 0 through 4: [4, 3, 2, 2, 2]

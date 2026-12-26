@@ -1,0 +1,16 @@
+Parity, dictionary, and class-separation examples verified.
+Every input position was read once on zero and singleton tables.
+Packed and direct matching agree in 300 cases, with up to 12 input bits.
+4118 canonical records and distinct tables on seven cells.
+(1,) 4 2
+(2,) 16 10
+(3,) 256 38
+(4,) 65536 130
+(2, 2) 65536 110
+(1, 3, 1) 256 38
+(3,) 8 one-bit changes of the corner detector rejected
+(4,) 16 one-bit changes of the corner detector rejected
+(2, 2) 16 one-bit changes of the corner detector rejected
+(2, 3) 64 one-bit changes of the corner detector rejected
+(3, 3) 512 one-bit changes of the corner detector rejected
+(2, 2, 2) 256 one-bit changes of the corner detector rejected
