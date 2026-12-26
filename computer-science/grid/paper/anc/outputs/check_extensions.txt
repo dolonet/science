@@ -1,0 +1,24 @@
+Window ((0,), (2,), (3,), (6,))  R=106  S=70
+Window ((0, 0), (0, 1), (1, 0))  R=34  S=22
+Window ((0, 1), (1, 0), (1, 1), (2, 0), (2, 1))  R=326  S=210
+Window ((0, 0), (0, 1), (0, 2), (1, 0), (1, 2), (2, 0), (2, 1), (2, 2))  R=7310  S=6370
+Cyclic all-black searches, lengths 1 through 7
+Proposition 17, interior sizes 0 to 4, full searches, arbitrary searches and patches: 2 4 16 256 65536 total 65814
+Cover targets 276 DNF reduction cases 278 positive row tables surviving the pretest 5870
+Mean reads, n=5: 8.691370
+Mean reads, n=6: 8.838148
+Mean reads, n=7: 8.795606
+Mean reads, n=8: 8.717649
+Mean reads, n=9: 8.646689
+Mean reads, n=10: 8.593743
+Mean reads, n=11: 8.557843
+Mean reads, n=12: 8.534819
+Other rectangular shapes checked 152
+Screen   eta_i           eta_r           g/r          Gamma(t)
+8x2      7.76e-03       7.63e-03       0.292783     0.303819
+16x2     3.05e-05       1.37e-05       0.303461     0.303819
+32x2     4.66e-10       3.22e-11       0.303819     0.303819
+32x3     3.10e-10       1.39e-15       0.494465     0.494466
+64x3     7.23e-20       7.33e-31       0.494466     0.494466
+128x2x3  9.21e-78       7.85e-123       0.832123     0.832123
+128x17   2.94e-39       8.48e-62       0.997971     0.997971

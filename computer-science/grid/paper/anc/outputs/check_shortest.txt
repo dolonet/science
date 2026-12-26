@@ -1,0 +1,3 @@
+Singleton masks: 11913 other masks: 11403
+Distinct placement lists: 403
+DAG totals: 1 3 25 543 29281 3781503

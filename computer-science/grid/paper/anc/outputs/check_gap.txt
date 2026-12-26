@@ -1,0 +1,4 @@
+((0,), (1,), (2,)) overlap 2 W=2 (1, 10) W>=2 (2, 12)
+((0,), (1,), (3,)) overlap 1 W=2 (3, 6) W>=2 (4, 8)
+996 windows, 489496 search functions counted within windows
+Nontrivial overlap bound on 81 interval-and-powers windows

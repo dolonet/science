@@ -1,6 +1,6 @@
 # Statement index
 
-[Binary Template Searches on Finite Grids](README.md) · [761 selected declarations](Statements/MainTheorems.lean) · [Build and verification](README.md)
+[Binary Template Searches on Finite Grids](paper/main.tex) · [761 selected declarations](Statements/MainTheorems.lean) · [Build and verification](README.md)
 
 A black support is a finite set of cells. [Search](Proofs/Grid/Basic.lean#L18) asks whether some allowed shift matches it. [Valid](Proofs/Grid/Basic.lean#L20) records the assumptions on the window, the prescribed black and white cells and the shifts. The [truth table](Proofs/Grid/Recovery.lean#L10) is the family of accepted supports, so counting distinct tables counts distinct functions.
 

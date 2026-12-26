@@ -1,0 +1,8 @@
+Windows in 10 cells: 1013
+Windows in 9 cells: 502
+Opposite unit vectors in dimensions 2 through 6 verified.
+Both families of examples on the line verified for small m.
+Both conditional estimates checked on [2]^d and [3] x [2]^(d-1), d = 3,...,10.
+All 4096 directed graphs on four labelled vertices verified.
+144 monotone circuit instances checked in both polarities.
+All 256 subsets of the eight signed three-variable clauses verified.

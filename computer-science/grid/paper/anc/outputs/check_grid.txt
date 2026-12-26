@@ -1,0 +1,29 @@
+(1,) v i a r g b = 1 2 2 2 1 1 movable good/total 0 0 nonunique term minimum 0
+(2,) v i a r g b = 2 6 6 10 2 1 movable good/total 1 8 nonunique term minimum 2
+(3,) v i a r g b = 4 14 18 38 5 2 movable good/total 2 34 nonunique term minimum 10
+(4,) v i a r g b = 8 30 54 130 14 4 movable good/total 5 120 nonunique term minimum 30
+(5,) v i a r g b = 16 62 162 422 41 8 movable good/total 14 394 nonunique term minimum -
+(6,) v i a r g b = 32 126 486 1330 122 16 movable good/total 41 1248 nonunique term minimum -
+(7,) v i a r g b = 64 254 1458 4118 365 32 movable good/total 122 3874 nonunique term minimum -
+(8,) v i a r g b = 128 510 4374 12610 1094 64 movable good/total 365 11880 nonunique term minimum -
+(9,) v i a r g b = 256 1022 13122 38342 3281 128 movable good/total 1094 36154 nonunique term minimum -
+(2, 2) v i a r g b = 10 26 66 110 20 7 movable good/total 3 92 nonunique term minimum 22
+(2, 3) v i a r g b = 44 98 630 970 200 32 movable good/total 23 792 nonunique term minimum -
+(2, 4) v i a r g b = 184 370 5778 8270 1946 136 movable good/total 209 6532 nonunique term minimum -
+(3, 3) v i a r g b = 400 682 18306 22958 6719 322 movable good/total 380 16618 nonunique term minimum -
+(2, 2, 2) v i a r g b = 218 318 6342 7354 2936 193 movable good/total 55 4472 nonunique term minimum -
+(1, 2, 1, 2) v i a r g b = 10 26 66 110 20 7 movable good/total 3 92 nonunique term minimum 22
+196884 recognition tests
+96774 descriptions, 400 exact DNF tests
+1364 shapes passed duality and finite bound (where defined)
+3-CNF tests: 256 formulas, 419904 extended inputs
+square 2 overall, movable, W>=2: 0.18181818181818182 0.03260869565217391 0.1
+square 3 overall, movable, W>=2: 0.2926648662775503 0.02286677097123601 0.115995115995116
+square 4 overall, movable, W>=2: 0.45455616697527274 0.01667232731603065 0.28275327130798733
+square 5 overall, movable, W>=2: 0.5920502457082207 0.010361129456101726 0.48951210003568135
+square 8 overall, movable, W>=2: 0.855572382604542 0.0017332476525444764 0.8213103779392105
+square 12 overall, movable, W>=2: 0.9696417081770945 0.0001192625251954435 0.9621651226161381
+square 16 overall, movable, W>=2: 0.9939287553970466 7.5945617042287574e-06 0.9924159089579716
+square 24 overall, movable, W>=2: 0.9997624154597727 2.9797010861244336e-08 0.9997030272278035
+square 32 overall, movable, W>=2: 0.9999907287628879 1.1641451232659254e-10 0.9999884109656919
+All checks passed

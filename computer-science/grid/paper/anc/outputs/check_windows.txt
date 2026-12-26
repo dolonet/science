@@ -1,0 +1,8 @@
+Counts: black figures, figures with two positions, searches, representable,
+accepting a movable figure, representable in that sample, multiple shifts.
+All 63 nonempty subwindows of 2 by 3: 478 60 5330 1258 4136 127 1298
+Full rectangle: 44 9 970 200 792 23 242
+Separated intervals 52 4 878 322 564 9 150
+Punctured square 220 18 7310 2956 4396 43 750
+Two by two by two 218 21 7354 2936 4472 55 794
+Two by two by two without a corner 109 6 2510 1048 1474 13 324
