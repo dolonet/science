@@ -1,0 +1,329 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[width=430pt,height=665pt,centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{xcolor,hyperref}
+\usepackage[expansion=false]{microtype}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,
+  citecolor=blue!55!black,urlcolor=blue!55!black,
+  pdftitle={Short N-1 certificates for three Wagstaff primes},
+  pdfauthor={Alexey Dolotov},
+  pdfsubject={N-1 primality certificates for three Wagstaff primes},
+  pdfkeywords={Wagstaff primes, primality certificates, Brillhart-Lehmer-Selfridge, Lean}}
+\setlength{\emergencystretch}{1em}
+\newtheorem*{criterion}{Primality criterion}
+\DeclareMathOperator{\bits}{bits}
+\title{Short $N-1$ certificates for three Wagstaff primes}
+\author{Alexey Dolotov}
+\address{Independent researcher}
+\email{science@dolotov.com}
+\urladdr{https://orcid.org/0009-0003-9481-5808}
+\date{April 2026, revised December 2026}
+\subjclass[2020]{Primary 11Y11}
+\keywords{Wagstaff numbers, primality certificates, Pocklington, Lean}
+\begin{document}
+\begin{abstract}
+We give explicit $N-1$ certificates for three known Wagstaff primes
+$N=(2^p+1)/3$ with $p=2617,10501,12391$. We choose a divisor
+$F=2p q_1\cdots q_k$ of $N-1$ with $F^3>N$ and
+$\lfloor N/F^2\rfloor$ odd. The order of $2$ modulo each prime divisor
+of $N$ supplies the factor $2p$. For each list we check a single
+Fermat congruence in base $3$, then one gcd modulo $N$ per $q_i$
+using the same base.
+From the three archived lists we select
+$15,28,15$ primes, respectively. With $2p$ fixed, no shorter selection
+from the same list meets the cubic bound.
+Three further primes from PrimePages reduce the last two counts to
+$26$ and $13$. We print all five factor lists and verify each
+certificate in Lean and PARI/GP.
+\end{abstract}
+\maketitle
+
+\section{The certificates}
+
+How much of $N-1$ must we factor to certify that $N$ is prime?
+For a factored divisor $F$ of $N-1$, Pocklington's witness conditions
+force every prime divisor of $N$ to be $1$ modulo $F$.
+This suffices if $F>\sqrt N$. For $F^3>N$ we use the base-$F$
+form~\cite[Theorem~4.1.5]{CP} of the Brillhart--Lehmer--Selfridge test~\cite{BLS}.
+Write
+\[
+   N=c_2 F^2+c_1 F+1,\qquad 0\le c_1,c_2<F.
+\]
+For even $F$ and $N\equiv3\pmod4$, the middle digit $c_1$ is odd.
+We choose $F$ to make $c_2$ odd as well. Then the discriminant
+$c_1^2-4c_2$ is $5$ modulo $8$, a nonsquare. The direct argument
+in Section~\ref{sec:why} uses the parity observation of Brillhart,
+Lehmer and Selfridge~\cite[p.~624, (6)]{BLS}.
+
+For a prime $p>3$, put $N=W_p=(2^p+1)/3$. Every prime divisor of
+$W_p$ is $1$ modulo $2p$~\cite[p.~2]{BLM}. Thus $2p$ enters $F$ without
+any gcd tests. To see the effect of $p$, let $Q$ be the product of the
+$28$ primes in Section~\ref{sec:lists} for $p=10501$. Then
+\[
+    (2Q)^3<W_{10501}<(2\cdot10501\,Q)^3 .
+\]
+
+\begin{criterion}
+Let $p>3$ be prime, $N=W_p$ and $F=2p q_1\cdots q_k$,
+where the $q_i$ are distinct odd primes different from $p$.
+Suppose $F\mid N-1$, $N<F^3$ and
+\[
+  3^{N-1}\equiv1\pmod N,\qquad
+  \gcd(3^{(N-1)/q_i}-1,N)=1\quad(1\le i\le k).
+\]
+If $c_2=\lfloor N/F^2\rfloor$ is odd, then $N$ is prime.
+\end{criterion}
+
+\smallskip
+\noindent\textbf{A small example.}
+Take $p=17$ and $q_1=5$. Then $F=2\cdot17\cdot5=170$ and
+\[
+  W_{17}=43691=170^2+87\cdot170+1 .
+\]
+The leading digit is $1$. Modulo $43691$ we find
+$3^{43690}\equiv1$ and $3^{43690/5}\equiv39106$.
+Since $\gcd(39105,43691)=1$, the criterion gives the primality of $W_{17}$.
+
+\medskip
+\noindent\textbf{Earlier computations.}
+Morain~\cite{Morain} certified $W_{2617}$ using elliptic curves and
+credited Atkin with observing that the factors of $W_{2617}-1$
+would suffice. Pi~\cite{Pi} also treated $W_{2617}$. For $W_{10501}$
+and $W_{12391}$ the PrimePages logs~\cite{PP10501,PP12391} record
+successful PFGW runs ending with an $N-1$ test in March 2023.
+
+\clearpage
+\section{Why parity suffices}\label{sec:why}
+
+\begin{proof}[Justification of the criterion]
+Since $3N=2^p+1$, we have $N\equiv3\pmod4$. If $3\mid N$, then
+$2^p\equiv-1\pmod9$ and $4^p\equiv1\pmod9$. But $4$ has order $3$
+modulo $9$, so $3\mid p$, a contradiction.
+
+Let $\ell$ be a prime divisor of $N$. Since $\ell$ is odd and
+$2^p\equiv-1\pmod\ell$, the order of $2$ divides $2p$ but does not
+divide $p$. Order $2$ would give $\ell\mid 2^2-1=3$. Hence the order
+is $2p$, so $2p\mid\ell-1$.
+
+Let $d$ be the order of $3$ modulo $\ell$. Then $d\mid N-1$. For each $q_i$,
+the gcd condition says $d\nmid(N-1)/q_i$. Thus $q_i\mid d$,
+since otherwise $d$ would divide $(N-1)/q_i$ by coprimality.
+As $d\mid\ell-1$, the distinct factors $2,p,q_1,\ldots,q_k$
+all divide $\ell-1$. Consequently $\ell\equiv1\pmod F$.
+
+Every divisor of $N$ is a product of such primes. A composite $N$
+would therefore admit a decomposition
+\[
+   N=(aF+1)(bF+1)=abF^2+(a+b)F+1,\qquad a,b\ge1 .
+\]
+We must rule out a carry from the middle digit. Since $N<F^3$,
+we have $ab<F$. Also $(a-1)(b-1)\ge0$, so $a+b\le ab+1\le F$.
+As $N\equiv3\pmod4$ and $F$ is even,
+$(a+b)F\equiv2\pmod4$, forcing $a+b$ to be odd.
+In particular $a+b\ne F$. There is no carry, so $c_1=a+b$ and
+$c_2=ab$. This explains the square test in Section~1, since
+$c_1^2-4c_2=(a-b)^2$. Here an odd sum makes the product even,
+contrary to the choice of $c_2$.
+\end{proof}
+
+Base $2$ fails the gcd test for every additional prime $q_i$.
+The gcd equals $N$, since
+$2p\mid(N-1)/q_i$ and $2^p\equiv-1\pmod N$.
+
+\section{Choosing the factors}\label{sec:choice}
+
+Fix $2p$. In each original certificate~\cite{data}, remove $2$ and $p$
+from the keys of \texttt{witnesses} wherever present. This leaves $21$,
+$101$ and $59$ candidates, respectively. Rank each
+$q$ by the largest power of $q$ dividing $N-1$, in decreasing order.
+Multiply $2p$ by these powers until the cube first exceeds $N$.
+Every power used here has exponent one.
+
+For $2617$ and $10501$ the leading digit is already odd. For $12391$
+it is even. Keep the first fourteen primes and replace the fifteenth,
+$9213624084535989031$, by the sixteenth, $1898685496465999273$.
+The new product still satisfies $F^3>N$, and the digit is now odd.
+
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$p$ & $k$ & $\bits(B^3)$ & $\bits(N)$ & $\bits(F^3)$ & $c_2\bmod 8$\\
+\midrule
+2617  & 15 & 2591  & 2616  & 2629  & 1\\
+10501 & 28 & 10399 & 10500 & 10514 & 3\\
+12391 & 15 & 12358 & 12390 & 12540 & 5\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+Here $\bits$ denotes binary length and $B=F/q_k$. In each row,
+$B$ is $2p$ times the product of the $k-1$ largest available powers.
+Any choice of fewer than $k$ additional primes from the same list
+gives a product at most $B$, even at full multiplicity.
+Since $B^3<N$, the displayed $k$ is minimal for this list and bound.
+
+\medskip
+\noindent\textbf{Correction to \href{https://arxiv.org/abs/2605.18555v1}{arXiv:2605.18555v1}.}
+Section~3 of v1 took the remainder of $N-1$ modulo $F$, which is
+always zero. For $1387=19\cdot73$, $F=18$ and witnesses $18,2$ for $2,3$,
+the printed formula gives $0^2-8\cdot77=-616$ and accepts this composite.
+The archived program instead divided $(N-1)/F$ by $F$.
+In this example $77=4\cdot18+5$ gives $5^2-4\cdot4=9$,
+a square. We withdraw the priority claim, the assertion in Remark~2.5
+that only the Chua base $3$ has both symbols determined by $(2/Q)$,
+and the proposed limit on the $N-1$ method.
+See \href{https://github.com/dolonet/science/blob/11c9f85cc165ad6d0fb3fbbaa2e5303924bb3ec4/number-theory/wagstaff-primes/ERRATA.md}{\texttt{ERRATA.md}} for details.
+
+\clearpage
+\section{The certificate lists}\label{sec:lists}
+
+The three vectors $L$ give the primes $q_1,\ldots,q_k$ from Section~\ref{sec:choice}.
+The program supplies $2p$. PARI/GP ignores line breaks within braces,
+including those inside long integers.
+\medskip
+\begingroup
+\fontsize{9}{10.8}\selectfont
+% BEGIN CERTIFICATES
+\begin{verbatim}
+{L2617 = [30414028470765822165976581508161866432602988327347, 2077756847362348863128179,
+870035986098720987332873, 88116165754061081804047, 33157029794959983067039,
+171857646012809566969, 20597276734348736647, 1746518852140345553, 74323515777853,
+6927735019, 745988807, 666184021, 104124649, 666427, 5669];}
+
+{L10501 = [571803951855500762738136706738732647527182358613236661974495715266971
+1690408574488925071259305573647810815919209500
+241631788149240057412005278225084826899525751,
+144872497192522234288967550069884635648382099555003678326195313
+5108670064951365775570094705629617735073335209377682635445001,
+217100085701030760532082456157337409031425675860100163555370465949101,
+1606545773279325100753216665442817637284047671432352410624001,
+2139731020464054092520609592459940706818275139793055476751,
+325985508875527587669607097222667557116221139090131514801,
+511937190014372102141784257057292201840312001,
+3065581111593982777238141477447662979750101, 1038213793447841940908293355871461401,
+35758633131596900685051378954141001, 4028493980595041855367835954324501,
+2430065924693517198550322751963101, 743689627597081157353277424901,
+535347624791488552837151, 19963778429046466946251, 5519485418336288303251,
+2310141222312973778401, 725688486718330087751, 94291866932171243501,
+47970133603445383501, 4710883168879506001, 129266711542799251, 34010032331525251,
+7223591273619001, 1041815865690181, 168069194932501, 1133836730401, 347833278451];}
+
+{L12391 = [279969847552964173515134577025868440171704226797800892951769337367994
+86152759506389005861788140377423624387839705787135541186723066406403186450457941
+18169138158516083023220150345410894486770697235818307011764516327609790543123080
+367707136237959402089407490708910964715142337736976918883211402837917429
+4414377398271235576130567780707326782833679330310986917270058076799921,
+292939227602979282480787705980526108527124050234422746750166
+45233570497812348935888398085451640486701886767775742174681,
+346857904857402468247164407923483820551278797123285455
+35166847444199845117697592973437487413465343206165441,
+1120555975329453797460758793161622336521020113400670993101603640935259508257738747978899,
+6043930497790503973481076813462520042997083539133970912065745573049492802026928038019,
+11763111754911034189958819922265626030162852411746099534272282742979110559598919617,
+167087803778100685137282215256230683687068949094424492832211188268061451903148929,
+10038903777149910946126741017108754570611942191560591325431728188591011,
+616118417295048578293181955408006300135730334724584315102344777,
+359931645741056789631351742091222797125100809698191524292297,
+1102272524932426318899113975892645895609, 34612315434702943134556428791471,
+4410975230650827973711, 2756788662198217256191, 1898685496465999273];}
+
+{S10501 = concat(L10501[1..24],
+ [65421109382455481340378766501, 90924211718784632332866751]);}
+{S12391 = concat(L12391[1..12],
+ [21256743751927370220630952377105576570016395501658460697868351]);}
+\end{verbatim}
+% END CERTIFICATES
+\endgroup
+
+\medskip
+\noindent\textbf{Beyond the archive.}
+The two vectors $S$ keep the first $24$ and $12$ entries of the
+corresponding lists and append primes from the PrimePages
+logs~\cite{PP10501,PP12391}. These give $26$ and $13$ gcd checks.
+We make no claim of minimality for these two lists.
+
+\smallskip
+\noindent\textbf{Electronic files.}
+The \href{https://github.com/dolonet/science/tree/11c9f85cc165ad6d0fb3fbbaa2e5303924bb3ec4/number-theory/wagstaff-primes}{Lean sources}
+and \href{https://github.com/dolonet/science/blob/11c9f85cc165ad6d0fb3fbbaa2e5303924bb3ec4/number-theory/wagstaff-primes/certificates.gp}{\texttt{certificates.gp}}
+are in \texttt{dolonet/science} at \texttt{11c9f85},
+under \path{number-theory/wagstaff-primes}.
+\href{https://github.com/dolonet/science/blob/11c9f85cc165ad6d0fb3fbbaa2e5303924bb3ec4/number-theory/wagstaff-primes/STATEMENTS.md}{\texttt{STATEMENTS.md}} lists the formal results, including
+\texttt{Wagstaff.short\_10501} and \texttt{Wagstaff.short\_12391} for the two shorter lists.
+
+\clearpage
+\section{Verification}
+
+Run \verb|gp -fq -s 134217728 < certificates.gp| in the project directory.
+The file contains the vectors of Section~\ref{sec:lists} and the PARI/GP~\cite{PARI} code
+below for nonempty lists. Here \verb|isprime(q,2)| uses APR-CL and
+\verb|\| denotes integer division.
+\begingroup\fontsize{9}{10.8}\selectfont
+\begin{verbatim}
+default(nbthreads,1);
+check(p,L) = {
+  my(N, F=2*p, c2, B);
+  if (p<=3 || !isprime(p,2) || #L==0, return(0));
+  N=(2^p+1)/3;
+  for (i=1,#L,
+    my(q=L[i]);
+    if (q<3 || gcd(q,F)!=1 || !isprime(q,2), return(0));
+    F*=q);
+  if ((N-1)%F || F^3<=N, return(0));
+  c2=N\(F^2);
+  if (c2%2==0 || Mod(3,N)^(N-1)!=1, return(0));
+  for (i=1,#L,
+    if (gcd(lift(Mod(3,N)^((N-1)/L[i]))-1,N)!=1, return(0)));
+  B=F\L[#L];
+  return([p,#L,#binary(B^3),#binary(N),#binary(F^3),c2%8]);
+}
+print(check(2617,L2617))
+print(check(10501,L10501))
+print(check(12391,L12391))
+print(check(10501,S10501))
+print(check(12391,S12391))
+\end{verbatim}
+\endgroup
+Failure returns $0$. The first three calls reproduce the table and
+certify all three primes. The last two give $c_2\equiv5,3\pmod8$,
+respectively, with $B=F/q_k$ simply omitting the last entry.
+Checking minimality also requires the archive~\cite{data}.
+
+In Lean~4, \texttt{Wagstaff.parity\_three} gives all three conclusions
+without hypotheses. The kernel checks the criterion, all five applications,
+the table and minimality for the archived lists encoded in Lean.
+Separate scripts compare the inputs with the archive and the printed
+vectors. Lean uses elliptic curves for $44$ auxiliary primes.
+
+\smallskip
+\noindent\textbf{Use of generative AI.}
+Generative AI was used in developing the argument, checking examples,
+writing code and editing the manuscript.
+\begin{thebibliography}{9}
+\bibitem{BLM} P.~Berrizbeitia, F.~Luca and R.~Melham,
+\href{https://cs.uwaterloo.ca/journals/JIS/VOL13/Luca/luca33.pdf}{\emph{On a compositeness test for $(2^p+1)/3$}},
+J. Integer Seq. \textbf{13} (2010), Article 10.1.7.
+\bibitem{BLS} J.~Brillhart, D.~H.~Lehmer and J.~L.~Selfridge,
+\href{https://doi.org/10.1090/S0025-5718-1975-0384673-1}{\emph{New primality criteria and factorizations of $2^m\pm1$}},
+Math. Comp. \textbf{29} (1975), 620--647.
+\bibitem{CP} R.~Crandall and C.~Pomerance,
+\href{https://doi.org/10.1007/0-387-28979-8}{\emph{Prime Numbers: A Computational Perspective}},
+2nd ed., Springer, New York, 2005.
+\bibitem{data} A.~Dolotov, certificate data for $W_{2617}$, $W_{10501}$ and $W_{12391}$,
+Zenodo (2026), \href{https://doi.org/10.5281/zenodo.19645478}{doi:10.5281/zenodo.19645478}.
+\bibitem{Morain} F.~Morain,
+\href{https://doi.org/10.1007/3-540-46877-3_10}{\emph{Distributed primality proving and the
+primality of $(2^{3539}+1)/3$}}, Advances in Cryptology --- EUROCRYPT '90,
+Lecture Notes in Comput. Sci. \textbf{473} (1991), 110--123.
+\bibitem{PARI} The PARI Group, \emph{PARI/GP}, version 2.15.4,
+\url{https://pari.math.u-bordeaux.fr/}.
+\bibitem{Pi} X.~M.~Pi, \href{https://t5k.org/top20/page.php?id=67}{\emph{Primes of the form $(2^p+1)/3$}},
+J. Math. (Wuhan) \textbf{19} (1999), 199--202.
+\bibitem{PP10501} PrimePages, \emph{Verification data for $(2^{10501}+1)/3$},
+\url{https://t5k.org/primes/page.php?id=29287}.
+\bibitem{PP12391} PrimePages, \emph{Verification data for $(2^{12391}+1)/3$},
+\url{https://t5k.org/primes/page.php?id=27688}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software or the certificates it produces in your
+  research, please cite the accompanying paper and this repository.
+type: software
+title: "Short N-1 certificates for three Wagstaff primes"
+authors:
+  - family-names: Dolotov
+    given-names: Alexey
+    email: science@dolotov.com
+    orcid: "https://orcid.org/0009-0003-9481-5808"
+license: MIT
+repository-code: "https://github.com/dolonet/science"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.19643792"
+    description: "Original certificate archive, concept DOI"
+  - type: doi
+    value: "10.5281/zenodo.19645441"
+    description: "Original archive version 2.0.0"
+  - type: doi
+    value: "10.5281/zenodo.19645478"
+    description: "Original archive version 2.0.1"
+keywords:
+  - Wagstaff primes
+  - primality testing
+  - Brillhart-Lehmer-Selfridge
+  - APR-CL
+  - Pocklington
+  - Lean
+preferred-citation:
+  type: article
+  title: "Short N-1 certificates for three Wagstaff primes"
+  authors:
+    - family-names: Dolotov
+      given-names: Alexey
+      email: science@dolotov.com
+      orcid: "https://orcid.org/0009-0003-9481-5808"
+  year: 2026
+  url: "https://arxiv.org/abs/2605.18555"

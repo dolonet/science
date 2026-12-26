@@ -1,0 +1,16 @@
+name = "wagstaff"
+version = "2.0.0"
+defaultTargets = ["Wagstaff"]
+
+[[require]]
+name = "PrimeCert"
+git = "https://github.com/b-mehta/PrimeCert.git"
+rev = "347146fc4086cc40987abbcb0f286d6d036154ca"
+
+[[require]]
+name = "hex-ecpp-theory"
+git = "https://github.com/leanprover/hex-ecpp-theory.git"
+rev = "0a6f2d3b36bbd77e6d56731a0c3d078805951e55"
+
+[[lean_lib]]
+name = "Wagstaff"
