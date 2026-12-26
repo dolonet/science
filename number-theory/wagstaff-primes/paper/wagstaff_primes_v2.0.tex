@@ -28,8 +28,9 @@ We give explicit $N-1$ certificates for three known Wagstaff primes
 $N=(2^p+1)/3$ with $p=2617,10501,12391$. We choose a divisor
 $F=2p q_1\cdots q_k$ of $N-1$ with $F^3>N$ and
 $\lfloor N/F^2\rfloor$ odd. The order of $2$ modulo each prime divisor
-of $N$ supplies the factor $2p$. Each certificate uses one Fermat
-congruence and one gcd check modulo $N$ per $q_i$, all with base $3$.
+of $N$ supplies the factor $2p$. For each list we check a single
+Fermat congruence in base $3$, then one gcd modulo $N$ per $q_i$
+using the same base.
 From the three archived lists we select
 $15,28,15$ primes, respectively. With $2p$ fixed, no shorter selection
 from the same list meets the cubic bound.
@@ -42,11 +43,11 @@ certificate in Lean and PARI/GP.
 \section{The certificates}
 
 How much of $N-1$ must we factor to certify that $N$ is prime?
-Given a factored divisor $F$ of $N-1$, Pocklington's tests force
-each prime divisor of $N$ to be $1$ modulo $F$. This suffices if
-$F>\sqrt N$. We use the cubic bound in the following version
-of the Brillhart--Lehmer--Selfridge test~\cite[pp.~623--624]{BLS}.
-For $F^3>N$, write $N$ in base $F$ as in~\cite[Theorem~4.1.5]{CP},
+For a factored divisor $F$ of $N-1$, Pocklington's witness conditions
+force every prime divisor of $N$ to be $1$ modulo $F$.
+This suffices if $F>\sqrt N$. For $F^3>N$ we use the base-$F$
+form~\cite[Theorem~4.1.5]{CP} of the Brillhart--Lehmer--Selfridge test~\cite{BLS}.
+Write
 \[
    N=c_2 F^2+c_1 F+1,\qquad 0\le c_1,c_2<F.
 \]
@@ -57,9 +58,8 @@ in Section~\ref{sec:why} uses the parity observation of Brillhart,
 Lehmer and Selfridge~\cite[p.~624, (6)]{BLS}.
 
 For a prime $p>3$, put $N=W_p=(2^p+1)/3$. Every prime divisor of
-$W_p$ is $1$ modulo $2p$~\cite[p.~2]{BLM}. We can therefore include
-both $2$ and $p$ in $F$ without testing a witness for either one.
-To see why $p$ matters, let $Q$ be the product of the
+$W_p$ is $1$ modulo $2p$~\cite[p.~2]{BLM}. Thus $2p$ enters $F$ without
+any gcd tests. To see the effect of $p$, let $Q$ be the product of the
 $28$ primes in Section~\ref{sec:lists} for $p=10501$. Then
 \[
     (2Q)^3<W_{10501}<(2\cdot10501\,Q)^3 .
@@ -78,15 +78,13 @@ If $c_2=\lfloor N/F^2\rfloor$ is odd, then $N$ is prime.
 
 \smallskip
 \noindent\textbf{A small example.}
-For $p=17$ one additional prime suffices. Take $q_1=5$.
-Then $F=2\cdot17\cdot5=170$ and
+Take $p=17$ and $q_1=5$. Then $F=2\cdot17\cdot5=170$ and
 \[
   W_{17}=43691=170^2+87\cdot170+1 .
 \]
 The leading digit is $1$. Modulo $43691$ we find
 $3^{43690}\equiv1$ and $3^{43690/5}\equiv39106$.
-The one remaining check is $\gcd(39105,43691)=1$.
-Thus $W_{17}$ is prime.
+Since $\gcd(39105,43691)=1$, the criterion gives the primality of $W_{17}$.
 
 \medskip
 \noindent\textbf{Earlier computations.}
@@ -176,7 +174,7 @@ In this example $77=4\cdot18+5$ gives $5^2-4\cdot4=9$,
 a square. We withdraw the priority claim, the assertion in Remark~2.5
 that only the Chua base $3$ has both symbols determined by $(2/Q)$,
 and the proposed limit on the $N-1$ method.
-See \texttt{ERRATA.md} for details.
+See \href{https://github.com/dolonet/science/blob/11c9f85cc165ad6d0fb3fbbaa2e5303924bb3ec4/number-theory/wagstaff-primes/ERRATA.md}{\texttt{ERRATA.md}} for details.
 
 \clearpage
 \section{The certificate lists}\label{sec:lists}
@@ -248,9 +246,11 @@ We make no claim of minimality for these two lists.
 
 \smallskip
 \noindent\textbf{Electronic files.}
-The \href{https://github.com/dolonet/science/pull/2}{project directory}
-contains \texttt{certificates.gp} and the Lean sources.
-The file \texttt{STATEMENTS.md} lists the formal results, including
+The \href{https://github.com/dolonet/science/tree/11c9f85cc165ad6d0fb3fbbaa2e5303924bb3ec4/number-theory/wagstaff-primes}{Lean sources}
+and \href{https://github.com/dolonet/science/blob/11c9f85cc165ad6d0fb3fbbaa2e5303924bb3ec4/number-theory/wagstaff-primes/certificates.gp}{\texttt{certificates.gp}}
+are in \texttt{dolonet/science} at \texttt{11c9f85},
+under \path{number-theory/wagstaff-primes}.
+\href{https://github.com/dolonet/science/blob/11c9f85cc165ad6d0fb3fbbaa2e5303924bb3ec4/number-theory/wagstaff-primes/STATEMENTS.md}{\texttt{STATEMENTS.md}} lists the formal results, including
 \texttt{Wagstaff.short\_10501} and \texttt{Wagstaff.short\_12391} for the two shorter lists.
 
 \clearpage

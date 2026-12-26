@@ -8,7 +8,16 @@ The key step is to include $2p$ in $F$ before choosing any additional primes. Ev
 
 ## Checking the results
 
-Run the commands from `number-theory/wagstaff-primes`. The two verification routes use the same lists. Neither requires online factor tables.
+To reproduce the code linked in the paper in a fresh checkout, run
+
+~~~sh
+git clone https://github.com/dolonet/science.git
+cd science
+git switch --detach 11c9f85cc165ad6d0fb3fbbaa2e5303924bb3ec4
+cd number-theory/wagstaff-primes
+~~~
+
+If you already have this directory, run the commands below from it. Both verification routes use the same lists and work without online factor tables.
 
 ### PARI/GP
 
