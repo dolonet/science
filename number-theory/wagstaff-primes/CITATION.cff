@@ -3,9 +3,7 @@ message: >-
   If you use this software or the certificates it produces in your
   research, please cite the accompanying paper and this repository.
 type: software
-title: >-
-  wagstaff-bls-primality: Brillhart-Lehmer-Selfridge primality
-  certificates for W_2617, W_10501, and W_12391
+title: "Short N-1 certificates for three Wagstaff primes"
 authors:
   - family-names: Dolotov
     given-names: Alexey
@@ -24,7 +22,7 @@ identifiers:
     value: "10.5281/zenodo.19645478"
     description: "Original archive version 2.0.1"
 keywords:
-  - Wagstaff numbers
+  - Wagstaff primes
   - primality testing
   - Brillhart-Lehmer-Selfridge
   - APR-CL
@@ -32,9 +30,7 @@ keywords:
   - Lean
 preferred-citation:
   type: article
-  title: >-
-    Three Brillhart-Lehmer-Selfridge primality proofs for Wagstaff
-    numbers
+  title: "Short N-1 certificates for three Wagstaff primes"
   authors:
     - family-names: Dolotov
       given-names: Alexey

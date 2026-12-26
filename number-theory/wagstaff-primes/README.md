@@ -1,14 +1,14 @@
-# Three Brillhart-Lehmer-Selfridge primality proofs for Wagstaff numbers
+# Short N-1 certificates for three Wagstaff primes
 
-Alexey Dolotov · [arXiv:2605.18555](https://arxiv.org/abs/2605.18555) · [Revised PDF](release/wagstaff_bls_primality_v2.0.pdf) · [TeX](paper/wagstaff_bls_primality_v2.0.tex) · [Statement index](STATEMENTS.md)
+Alexey Dolotov · [arXiv:2605.18555](https://arxiv.org/abs/2605.18555) · [Revised PDF](release/wagstaff_primes_v2.0.pdf) · [TeX](paper/wagstaff_primes_v2.0.tex) · [Statement index](STATEMENTS.md)
 
-The [four-page paper](release/wagstaff_bls_primality_v2.0.pdf) gives one test for three known primes $N=(2^p+1)/3$. Read the small example with $p=17$ on page 1, then try the full certificates with [PARI/GP](certificates.gp) or follow [the Lean argument](STATEMENTS.md).
+The [four-page paper](release/wagstaff_primes_v2.0.pdf) gives one test for three known primes $N=(2^p+1)/3$. Read the small example with $p=17$ on page 1, then try the full certificates with [PARI/GP](certificates.gp) or follow [the Lean argument](STATEMENTS.md).
 
 The key step is to include $2p$ in $F$ before choosing any additional primes. Every prime divisor of $N$ is already $1$ modulo $2p$. For the remaining primes we use base 3. Once $F^3>N$, the final check asks whether $\lfloor N/F^2\rfloor$ is odd.
 
 ## Checking the results
 
-Run the commands from `number-theory/wagstaff-bls-primality`. The two verification routes use the same lists. Neither requires online factor tables.
+Run the commands from `number-theory/wagstaff-primes`. The two verification routes use the same lists. Neither requires online factor tables.
 
 ### PARI/GP
 
@@ -63,7 +63,7 @@ python3 -B scripts/tables.py
 python3 -B scripts/parity.py
 python3 -B scripts/parity_minimal.py
 python3 -B scripts/inputs.py --pari
-python3 -B scripts/paper.py --gp --pdf release/wagstaff_bls_primality_v2.0.pdf
+python3 -B scripts/paper.py --gp --pdf release/wagstaff_primes_v2.0.pdf
 python3 -B scripts/test_parity.py
 python3 -O -B scripts/test_parity.py
 ~~~
@@ -78,9 +78,9 @@ To rebuild the document with pdfLaTeX, run
 out=$(mktemp -d)
 for pass in 1 2 3; do
   pdflatex -halt-on-error -interaction=nonstopmode -output-directory="$out" \
-    paper/wagstaff_bls_primality_v2.0.tex || exit 1
+    paper/wagstaff_primes_v2.0.tex || exit 1
 done
-python3 -B scripts/paper.py --pdf "$out/wagstaff_bls_primality_v2.0.pdf"
+python3 -B scripts/paper.py --pdf "$out/wagstaff_primes_v2.0.pdf"
 ~~~
 
 ### Earlier certificates and corrections
@@ -99,6 +99,6 @@ python3 -O -B scripts/test_verify_bls.py
 
 ## Sources and licenses
 
-The [three original JSON files](data/) are byte-for-byte copies from [Zenodo v2.0.1](https://doi.org/10.5281/zenodo.19645478). That version identifies the original data deposit. The [historical drivers and logs](archive/v1/) come from [the original repository](https://github.com/dolonet/wagstaff-bls-primality/tree/ac891ad7ddb9ad47c0403b547b0ff57041844c6e). See [CITATION.cff](CITATION.cff) for citation details.
+The [three original JSON files](data/) are byte-for-byte copies from [Zenodo v2.0.1](https://doi.org/10.5281/zenodo.19645478). That version identifies the original data deposit. The [v1 archive](archive/v1/) records the original repository, drivers and logs. See [CITATION.cff](CITATION.cff) for citation details.
 
 [MIT](LICENSE) covers the original code and data, [CC BY 4.0](LICENSE-PAPER) covers the paper and [Apache 2.0](LICENSE-APACHE) covers the adaptation in [Step.lean](Wagstaff/Step.lean).

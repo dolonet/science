@@ -1,6 +1,6 @@
 # Reading the formalization
 
-The entry point for the [paper](release/wagstaff_bls_primality_v2.0.pdf) is [Wagstaff.parity_three](Wagstaff/Certificates.lean).
+The entry point for the [paper](release/wagstaff_primes_v2.0.pdf) is [Wagstaff.parity_three](Wagstaff/Certificates.lean).
 
 ~~~lean
 Wagstaff.parity_three :

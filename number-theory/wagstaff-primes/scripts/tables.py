@@ -13,7 +13,7 @@ from verify_bls import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-TEX = ROOT / "paper/wagstaff_bls_primality_v2.0.tex"
+TEX = ROOT / "paper/wagstaff_primes_v2.0.tex"
 JSON = DATA / "parity.json"
 
 
