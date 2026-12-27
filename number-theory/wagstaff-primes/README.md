@@ -112,6 +112,6 @@ python3 -O -B scripts/test_verify_bls.py
 
 ## Sources and licenses
 
-The [three original JSON files](data/) are byte-for-byte copies from [Zenodo v2.0.1](https://doi.org/10.5281/zenodo.19645478). That version identifies the original data deposit. The [v1 archive](archive/v1/) records the original repository, drivers and logs. See [CITATION.cff](CITATION.cff) for citation details.
+The [three original JSON files](data/) are byte-for-byte copies from [Zenodo v2.0.1](https://doi.org/10.5281/zenodo.19645478). The [v1 archive](archive/v1/) includes the original manuscript, drivers, logs, release notes and a complete offline copy of the historical Git repository. Read the [errata](ERRATA.md) with the original manuscript. See [CITATION.cff](CITATION.cff) for citation details.
 
 [MIT](LICENSE) covers the original code and data, [CC BY 4.0](LICENSE-PAPER) covers the paper and [Apache 2.0](LICENSE-APACHE) covers the adaptation in [Step.lean](Wagstaff/Step.lean).
